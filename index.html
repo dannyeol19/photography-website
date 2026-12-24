@@ -73,7 +73,7 @@
 
   <script>
     // Replace these two values with your own Supabase details.
-    const SUPABASE_URL = "ntflnuipabzsplqfrpkx";
+    const SUPABASE_URL = "https://ntflnuipabzsplqfrpkx.supabase.co";
     const SUPABASE_KEY = "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
 
     async function testConnection() {
@@ -82,8 +82,8 @@
       status.textContent = "Connecting to Supabase...";
 
       if (
-        SUPABASE_URL.includes("YOUR_SUPABASE") ||
-        SUPABASE_KEY.includes("YOUR_SUPABASE")
+        SUPABASE_URL.includes("https://ntflnuipabzsplqfrpkx.supabase.co") ||
+        SUPABASE_KEY.includes("sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0")
       ) {
         status.textContent =
           "Please enter your Supabase Project URL and Publishable Key first.";
