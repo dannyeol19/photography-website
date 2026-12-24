@@ -122,10 +122,10 @@
         // ==========================================
 
         const SUPABASE_URL =
-            "https://ntflnuipabzsplqfrpkx.supabase.co";
+            "https://ntflnuipabzsplqfrpkx.supabase.co/rest/v1/";
 
         const SUPABASE_KEY =
-            "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+            "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
 
 
         // ==========================================
@@ -148,7 +148,7 @@
                 if (
                     !SUPABASE_URL.startsWith("https://") ||
                     SUPABASE_URL.includes("/rest/v1") ||
-                    SUPABASE_KEY === "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE" ||
+                    SUPABASE_KEY === "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0" ||
                     !SUPABASE_KEY.startsWith("sb_publishable_")
                 ) {
                     throw new Error(
