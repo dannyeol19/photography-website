@@ -2,124 +2,205 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Supabase Connection Test</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #101827;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    .container {
-      width: min(90%, 460px);
-      padding: 30px;
-      border-radius: 18px;
-      background: #1e293b;
-      text-align: center;
-      box-sizing: border-box;
-    }
+    <title>Photography Website | Supabase Connection Test</title>
 
-    h1 { color: #65d6a5; }
-
-    #status {
-      margin: 24px 0;
-      padding: 16px;
-      border-radius: 10px;
-      background: #334155;
-      line-height: 1.6;
-    }
-
-    button {
-      padding: 12px 22px;
-      border: 0;
-      border-radius: 8px;
-      background: #3ecf8e;
-      color: #10251b;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .note {
-      color: #cbd5e1;
-      font-size: 13px;
-      margin-top: 20px;
-    }
-  </style>
-</head>
-<body>
-
-  <main class="container">
-    <h1>Photography Website</h1>
-    <h2>Supabase Connection Test</h2>
-
-    <div id="status">
-      Waiting to test connection...
-    </div>
-
-    <button onclick="testConnection()">
-      Test Connection
-    </button>
-
-    <p class="note">
-      Temporary development test page.
-    </p>
-  </main>
-
-  <script>
-    // Replace these two values with your own Supabase details.
-    const SUPABASE_URL = "https://ntflnuipabzsplqfrpkx.supabase.co/rest/v1/";
-    const SUPABASE_KEY = "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
-
-    async function testConnection() {
-      const status = document.getElementById("status");
-
-      status.textContent = "Connecting to Supabase...";
-
-      if (
-        SUPABASE_URL.includes("https://ntflnuipabzsplqfrpkx.supabase.co/rest/v1/") ||
-        SUPABASE_KEY.includes("sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0")
-      ) {
-        status.textContent =
-          "Please enter your Supabase Project URL and Publishable Key first.";
-        return;
-      }
-
-      try {
-        const response = await fetch(
-          SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/",
-          {
-            method: "GET",
-            headers: {
-              "apikey": SUPABASE_KEY,
-              "Authorization": "Bearer " + SUPABASE_KEY,
-              "Accept": "application/openapi+json"
-            }
-          }
-        );
-
-        if (response.ok) {
-          status.textContent =
-            "SUCCESS! Your website can communicate with Supabase.";
-        } else {
-          status.textContent =
-            "Connection reached Supabase, but returned HTTP " +
-            response.status +
-            ". Please check your project URL and publishable key.";
+    <style>
+        * {
+            box-sizing: border-box;
         }
 
-      } catch (error) {
-        status.textContent =
-          "Connection failed. Please check your URL, network and browser console.";
-        console.error(error);
-      }
-    }
-  </script>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #101827;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            padding: 35px;
+            background: #1c293b;
+            border: 1px solid #34445b;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 26px;
+        }
+
+        p {
+            color: #b8c5d6;
+            line-height: 1.6;
+        }
+
+        .status {
+            margin: 25px 0;
+            padding: 18px;
+            border-radius: 10px;
+            background: #26364b;
+            color: #dce7f5;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            background: #123d31;
+            color: #8df0c1;
+        }
+
+        .error {
+            background: #4a2028;
+            color: #ffabb5;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #55a9e8;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #358dcc;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .small {
+            margin-top: 22px;
+            font-size: 12px;
+            color: #8fa1b7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>Photography Website</h1>
+
+        <p>Supabase Connection Test</p>
+
+        <div id="status" class="status" role="status" aria-live="polite">
+            Ready to test your Supabase connection.
+        </div>
+
+        <button id="testButton" type="button" onclick="testConnection()">
+            Test Supabase Connection
+        </button>
+
+        <p class="small">
+            Powered by GitHub Pages and Supabase
+        </p>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. SUPABASE CONFIGURATION
+        // ==========================================
+
+        const SUPABASE_URL =
+            "https://ntflnuipabzsplqfrpkx.supabase.co";
+
+        const SUPABASE_KEY =
+            "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+
+
+        // ==========================================
+        // 2. CONNECTION TEST
+        // ==========================================
+
+        async function testConnection() {
+
+            const status = document.getElementById("status");
+            const button = document.getElementById("testButton");
+
+            button.disabled = true;
+            status.className = "status";
+            status.textContent = "Connecting to Supabase...";
+
+            try {
+
+                // Check configuration
+
+                if (
+                    !SUPABASE_URL.startsWith("https://") ||
+                    SUPABASE_URL.includes("/rest/v1") ||
+                    SUPABASE_KEY === "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE" ||
+                    !SUPABASE_KEY.startsWith("sb_publishable_")
+                ) {
+                    throw new Error(
+                        "Please check your Supabase Project URL and Publishable Key."
+                    );
+                }
+
+                // Send request to Supabase Auth health endpoint
+
+                const response = await fetch(
+                    SUPABASE_URL + "/auth/v1/health",
+                    {
+                        method: "GET",
+                        headers: {
+                            "apikey": SUPABASE_KEY
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Supabase returned HTTP " + response.status +
+                        ". Please check your connection settings."
+                    );
+                }
+
+                // Successful connection
+
+                status.className = "status success";
+
+                status.textContent =
+                    "SUCCESS! Your website can communicate with Supabase.";
+
+            } catch (error) {
+
+                // Failed connection
+
+                status.className = "status error";
+
+                status.textContent =
+                    "CONNECTION FAILED: " + error.message;
+
+                console.error("Supabase connection error:", error);
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+        }
+
+    </script>
 
 </body>
 </html>
