@@ -4,8 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Photography Website | Supabase Connection Test</title>
+    <title>Photography Website - Connection Test</title>
 
     <style>
         * {
@@ -16,41 +15,29 @@
             margin: 0;
             min-height: 100vh;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             padding: 20px;
             background: #101827;
-            color: #ffffff;
+            color: white;
             font-family: Arial, sans-serif;
         }
 
         .container {
             width: 100%;
-            max-width: 520px;
+            max-width: 500px;
             padding: 35px;
+            text-align: center;
             background: #1c293b;
             border: 1px solid #34445b;
             border-radius: 18px;
-            text-align: center;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
-        }
-
-        h1 {
-            margin-top: 0;
-            font-size: 26px;
-        }
-
-        p {
-            color: #b8c5d6;
-            line-height: 1.6;
         }
 
         .status {
             margin: 25px 0;
             padding: 18px;
-            border-radius: 10px;
             background: #26364b;
-            color: #dce7f5;
+            border-radius: 10px;
             line-height: 1.6;
             overflow-wrap: anywhere;
         }
@@ -71,14 +58,10 @@
             border: none;
             border-radius: 9px;
             background: #55a9e8;
-            color: #ffffff;
+            color: white;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-        }
-
-        button:hover {
-            background: #358dcc;
         }
 
         button:disabled {
@@ -86,10 +69,8 @@
             cursor: wait;
         }
 
-        .small {
-            margin-top: 22px;
-            font-size: 12px;
-            color: #8fa1b7;
+        p {
+            color: #b8c5d6;
         }
     </style>
 </head>
@@ -103,23 +84,19 @@
         <p>Supabase Connection Test</p>
 
         <div id="status" class="status" role="status" aria-live="polite">
-            Ready to test your Supabase connection.
+            Ready to test your connection.
         </div>
 
-        <button id="testButton" type="button" onclick="testConnection()">
-            Test Supabase Connection
+        <button id="testButton" onclick="testConnection()">
+            Test Connection
         </button>
 
-        <p class="small">
-            Powered by GitHub Pages and Supabase
-        </p>
+        <p>GitHub Pages + Supabase</p>
 
     </main>
 
     <script>
-        // ==========================================
-        // 1. SUPABASE CONFIGURATION
-        // ==========================================
+        // SUPABASE CONFIGURATION
 
         const SUPABASE_URL =
             "https://ntflnuipabzsplqfrpkx.supabase.co";
@@ -128,9 +105,7 @@
             "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
 
 
-        // ==========================================
-        // 2. CONNECTION TEST
-        // ==========================================
+        // CONNECTION TEST
 
         async function testConnection() {
 
@@ -143,20 +118,16 @@
 
             try {
 
-                // Check configuration
-
                 if (
                     !SUPABASE_URL.startsWith("https://") ||
                     SUPABASE_URL.includes("/rest/v1") ||
-                    SUPABASE_KEY === "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0" ||
-                    !SUPABASE_KEY.startsWith("sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0")
+                    SUPABASE_KEY === "YOUR_SUPABASE_PUBLISHABLE_KEY" ||
+                    !SUPABASE_KEY.startsWith("sb_publishable_")
                 ) {
                     throw new Error(
-                        "Please check your Supabase Project URL and Publishable Key."
+                        "Please check your Supabase URL and Publishable Key."
                     );
                 }
-
-                // Send request to Supabase Auth health endpoint
 
                 const response = await fetch(
                     SUPABASE_URL + "/auth/v1/health",
@@ -170,12 +141,10 @@
 
                 if (!response.ok) {
                     throw new Error(
-                        "Supabase returned HTTP " + response.status +
-                        ". Please check your connection settings."
+                        "HTTP " + response.status +
+                        ". Supabase did not return a successful response."
                     );
                 }
-
-                // Successful connection
 
                 status.className = "status success";
 
@@ -184,14 +153,12 @@
 
             } catch (error) {
 
-                // Failed connection
-
                 status.className = "status error";
 
                 status.textContent =
                     "CONNECTION FAILED: " + error.message;
 
-                console.error("Supabase connection error:", error);
+                console.error(error);
 
             } finally {
 
@@ -199,7 +166,6 @@
 
             }
         }
-
     </script>
 
 </body>
