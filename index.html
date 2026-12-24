@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supabase Connection Test</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #101827;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: min(90%, 460px);
+      padding: 30px;
+      border-radius: 18px;
+      background: #1e293b;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    h1 { color: #65d6a5; }
+
+    #status {
+      margin: 24px 0;
+      padding: 16px;
+      border-radius: 10px;
+      background: #334155;
+      line-height: 1.6;
+    }
+
+    button {
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 8px;
+      background: #3ecf8e;
+      color: #10251b;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .note {
+      color: #cbd5e1;
+      font-size: 13px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <h1>Photography Website</h1>
+    <h2>Supabase Connection Test</h2>
+
+    <div id="status">
+      Waiting to test connection...
+    </div>
+
+    <button onclick="testConnection()">
+      Test Connection
+    </button>
+
+    <p class="note">
+      Temporary development test page.
+    </p>
+  </main>
+
+  <script>
+    // Replace these two values with your own Supabase details.
+    const SUPABASE_URL = "https://ntflnuipabzsplqfrpkx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
+
+    async function testConnection() {
+      const status = document.getElementById("status");
+
+      status.textContent = "Connecting to Supabase...";
+
+      if (
+        SUPABASE_URL.includes("YOUR_SUPABASE") ||
+        SUPABASE_KEY.includes("YOUR_SUPABASE")
+      ) {
+        status.textContent =
+          "Please enter your Supabase Project URL and Publishable Key first.";
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/",
+          {
+            method: "GET",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + SUPABASE_KEY,
+              "Accept": "application/openapi+json"
+            }
+          }
+        );
+
+        if (response.ok) {
+          status.textContent =
+            "SUCCESS! Your website can communicate with Supabase.";
+        } else {
+          status.textContent =
+            "Connection reached Supabase, but returned HTTP " +
+            response.status +
+            ". Please check your project URL and publishable key.";
+        }
+
+      } catch (error) {
+        status.textContent =
+          "Connection failed. Please check your URL, network and browser console.";
+        console.error(error);
+      }
+    }
+  </script>
+
+</body>
+</html>
