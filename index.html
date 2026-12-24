@@ -122,7 +122,7 @@
         // ==========================================
 
         const SUPABASE_URL =
-            "https://ntflnuipabzsplqfrpkx.supabase.co/rest/v1/";
+            "https://ntflnuipabzsplqfrpkx.supabase.co";
 
         const SUPABASE_KEY =
             "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
@@ -149,7 +149,7 @@
                     !SUPABASE_URL.startsWith("https://") ||
                     SUPABASE_URL.includes("/rest/v1") ||
                     SUPABASE_KEY === "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0" ||
-                    !SUPABASE_KEY.startsWith("sb_publishable_")
+                    !SUPABASE_KEY.startsWith("sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0")
                 ) {
                     throw new Error(
                         "Please check your Supabase Project URL and Publishable Key."
