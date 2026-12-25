@@ -506,10 +506,16 @@
                     "info"
                 );
 
+                // =====================================
+                // ADMIN MEMBERSHIP VERIFICATION
+                // Uses has_admin_role() instead of
+                // is_admin() for initial role detection
+                // =====================================
+
                 const {
-                    data: isAdmin,
+                    data: hasAdminRole,
                     error: roleError
-                } = await supabase.rpc("is_admin");
+                } = await supabase.rpc("has_admin_role");
 
                 if (roleError) {
 
@@ -517,7 +523,7 @@
 
                 }
 
-                if (isAdmin !== true) {
+                if (hasAdminRole !== true) {
 
                     throw new Error(
                         "This account does not have Admin access."
@@ -526,7 +532,7 @@
                 }
 
                 showStatus(
-                    "SUCCESS: Authentication session created. Admin role verified. Keep this page open for database testing.",
+                    "SUCCESS: Account authenticated. Admin membership confirmed. PIN verification integration is pending. Keep this page open for database testing.",
                     "success"
                 );
 
