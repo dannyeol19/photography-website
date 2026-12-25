@@ -1,14 +1,20 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
 
     <title>Admin Authentication Test</title>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -25,6 +31,10 @@
             padding: 20px;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
         .card {
             width: 100%;
             max-width: 420px;
@@ -33,6 +43,12 @@
             border: 1px solid #334155;
             border-radius: 20px;
             box-shadow: 0 20px 50px #0004;
+        }
+
+        .shield {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 15px;
         }
 
         h1 {
@@ -65,6 +81,11 @@
             font-size: 15px;
         }
 
+        input:focus {
+            outline: 2px solid #2563eb;
+            border-color: #2563eb;
+        }
+
         button {
             width: 100%;
             padding: 14px;
@@ -77,6 +98,10 @@
             cursor: pointer;
         }
 
+        button:hover:not(:disabled) {
+            filter: brightness(1.1);
+        }
+
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -85,6 +110,25 @@
         .secondary {
             margin-top: 12px;
             background: #334155;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 70px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 9px;
+            width: auto;
+            padding: 7px;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 12px;
         }
 
         #status {
@@ -99,10 +143,16 @@
 
         .success {
             color: #4ade80;
+            border: 1px solid #166534;
         }
 
         .error {
             color: #f87171;
+            border: 1px solid #991b1b;
+        }
+
+        .info {
+            color: #93c5fd;
         }
 
         .footer {
@@ -110,13 +160,20 @@
             text-align: center;
             color: #94a3b8;
             font-size: 12px;
+            line-height: 1.6;
         }
+
     </style>
+
 </head>
 
 <body>
 
 <div class="card">
+
+    <div class="shield" aria-hidden="true">
+        🛡️
+    </div>
 
     <h1>Admin Authentication Test</h1>
 
@@ -126,7 +183,9 @@
 
     <form id="loginForm">
 
-        <label for="email">Email address</label>
+        <label for="email">
+            Email address
+        </label>
 
         <input
             type="email"
@@ -136,17 +195,37 @@
             required
         >
 
-        <label for="password">Password</label>
+        <label for="password">
+            Password
+        </label>
 
-        <input
-            type="password"
-            id="password"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
+        <div class="password-container">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="button"
+                id="passwordToggle"
+                class="password-toggle"
+                aria-label="Show password"
+                aria-pressed="false"
+            >
+                Show
+            </button>
+
+        </div>
+
+        <button
+            type="submit"
+            id="loginButton"
+            disabled
         >
-
-        <button type="submit" id="loginButton" disabled>
             Sign In
         </button>
 
@@ -161,29 +240,37 @@
         Sign Out
     </button>
 
-    <div id="status" role="status" aria-live="polite">
+    <div
+        id="status"
+        role="status"
+        aria-live="polite"
+    >
         Initialising authentication...
     </div>
 
     <div class="footer">
         Temporary authentication testing interface
+        <br>
+        GitHub Pages + Supabase
     </div>
 
 </div>
 
 <script type="module">
 
-    import {
-        createClient
-    } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
+    // =========================================
     // SUPABASE CONFIGURATION
+    // =========================================
 
     const SUPABASE_URL =
         "https://ntflnuipabzsplqfrpkx.supabase.co";
 
     const SUPABASE_KEY =
         "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
+
+    // =========================================
+    // INTERFACE ELEMENTS
+    // =========================================
 
     const loginForm =
         document.getElementById("loginForm");
@@ -194,46 +281,167 @@
     const logoutButton =
         document.getElementById("logoutButton");
 
-    const status =
-        document.getElementById("status");
+    const emailInput =
+        document.getElementById("email");
 
     const passwordInput =
         document.getElementById("password");
 
+    const passwordToggle =
+        document.getElementById("passwordToggle");
+
+    const status =
+        document.getElementById("status");
+
+    let supabase = null;
+
+    // =========================================
+    // STATUS MESSAGE
+    // =========================================
+
     function showStatus(message, type = "") {
+
         status.textContent = message;
         status.className = type;
+
     }
 
-    if (
-        SUPABASE_URL === "https://ntflnuipabzsplqfrpkx.supabase.co" ||
-        SUPABASE_KEY === "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0"
-    ) {
-        showStatus(
-            "Supabase configuration required.",
-            "error"
+    // =========================================
+    // SHOW / HIDE PASSWORD
+    // =========================================
+
+    function hidePassword() {
+
+        passwordInput.type = "password";
+
+        passwordToggle.textContent = "Show";
+
+        passwordToggle.setAttribute(
+            "aria-label",
+            "Show password"
         );
 
-        throw new Error(
-            "Supabase configuration missing."
+        passwordToggle.setAttribute(
+            "aria-pressed",
+            "false"
         );
+
     }
 
-    const supabase = createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY,
-        {
-            auth: {
-                persistSession: false,
-                autoRefreshToken: true,
-                detectSessionInUrl: false
+    passwordToggle.addEventListener(
+        "click",
+        () => {
+
+            if (passwordInput.type === "password") {
+
+                passwordInput.type = "text";
+
+                passwordToggle.textContent = "Hide";
+
+                passwordToggle.setAttribute(
+                    "aria-label",
+                    "Hide password"
+                );
+
+                passwordToggle.setAttribute(
+                    "aria-pressed",
+                    "true"
+                );
+
+            } else {
+
+                hidePassword();
+
             }
+
         }
     );
 
-    loginButton.disabled = false;
+    // =========================================
+    // CONFIGURATION VALIDATION
+    // =========================================
 
-    showStatus("Ready. Please sign in.");
+    function validateConfiguration() {
+
+        try {
+
+            const url = new URL(SUPABASE_URL);
+
+            return (
+                url.protocol === "https:" &&
+                url.hostname.endsWith(".supabase.co") &&
+                SUPABASE_KEY.startsWith("sb_publishable_") &&
+                SUPABASE_KEY.length >= 30
+            );
+
+        } catch {
+
+            return false;
+
+        }
+
+    }
+
+    // =========================================
+    // INITIALISE SUPABASE
+    // =========================================
+
+    async function initialiseSupabase() {
+
+        try {
+
+            if (!validateConfiguration()) {
+
+                throw new Error(
+                    "Supabase configuration is invalid."
+                );
+
+            }
+
+            showStatus(
+                "Loading authentication library...",
+                "info"
+            );
+
+            const { createClient } = await import(
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+            );
+
+            supabase = createClient(
+                SUPABASE_URL,
+                SUPABASE_KEY,
+                {
+                    auth: {
+                        persistSession: false,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: false
+                    }
+                }
+            );
+
+            loginButton.disabled = false;
+
+            showStatus(
+                "Ready. Please sign in.",
+                "success"
+            );
+
+        } catch (error) {
+
+            loginButton.disabled = true;
+
+            showStatus(
+                "Initialisation failed: " + error.message,
+                "error"
+            );
+
+        }
+
+    }
+
+    // =========================================
+    // ADMIN LOGIN
+    // =========================================
 
     loginForm.addEventListener(
         "submit",
@@ -241,15 +449,32 @@
 
             event.preventDefault();
 
+            if (!supabase) {
+
+                showStatus(
+                    "Authentication is not initialised.",
+                    "error"
+                );
+
+                return;
+
+            }
+
             loginButton.disabled = true;
 
-            showStatus("Signing in...");
+            loginButton.textContent = "Signing In...";
+
+            showStatus(
+                "Authenticating your account...",
+                "info"
+            );
+
+            let sessionCreated = false;
 
             try {
 
                 const email =
-                    document.getElementById("email")
-                    .value.trim();
+                    emailInput.value.trim();
 
                 const password =
                     passwordInput.value;
@@ -260,29 +485,44 @@
                         password
                     });
 
-                if (error) throw error;
+                if (error) {
+
+                    throw error;
+
+                }
 
                 if (!data.session) {
+
                     throw new Error(
                         "No authentication session returned."
                     );
+
                 }
+
+                sessionCreated = true;
+
+                showStatus(
+                    "Authentication successful. Checking Admin role...",
+                    "info"
+                );
 
                 const {
                     data: isAdmin,
                     error: roleError
                 } = await supabase.rpc("is_admin");
 
-                if (roleError) throw roleError;
+                if (roleError) {
+
+                    throw roleError;
+
+                }
 
                 if (isAdmin !== true) {
 
-                    showStatus(
-                        "Authentication successful, but Admin access denied.",
-                        "error"
+                    throw new Error(
+                        "This account does not have Admin access."
                     );
 
-                    return;
                 }
 
                 showStatus(
@@ -292,33 +532,91 @@
 
             } catch (error) {
 
-                showStatus(
-                    "Verification failed: " + error.message,
-                    "error"
-                );
+                let message =
+                    "Verification failed: " + error.message;
+
+                if (sessionCreated) {
+
+                    try {
+
+                        const { error: signOutError } =
+                            await supabase.auth.signOut({
+                                scope: "local"
+                            });
+
+                        if (signOutError) {
+
+                            message +=
+                                " Automatic sign-out failed. Please sign out manually.";
+
+                        }
+
+                    } catch {
+
+                        message +=
+                            " Automatic sign-out failed. Please sign out manually.";
+
+                    }
+
+                }
+
+                showStatus(message, "error");
 
             } finally {
 
                 passwordInput.value = "";
 
-                const { data } =
-                    await supabase.auth.getSession();
+                hidePassword();
 
-                const signedIn = Boolean(data.session);
+                loginButton.textContent = "Sign In";
 
-                logoutButton.hidden = !signedIn;
-                loginForm.hidden = signedIn;
-                loginButton.disabled = signedIn;
+                try {
+
+                    const { data, error } =
+                        await supabase.auth.getSession();
+
+                    if (error) throw error;
+
+                    const signedIn =
+                        Boolean(data.session);
+
+                    loginForm.hidden = signedIn;
+
+                    logoutButton.hidden = !signedIn;
+
+                    loginButton.disabled = signedIn;
+
+                } catch {
+
+                    loginButton.disabled = true;
+
+                    logoutButton.hidden = false;
+
+                    showStatus(
+                        "Unable to confirm session status. Please sign out or reload the page.",
+                        "error"
+                    );
+
+                }
 
             }
+
         }
     );
+
+    // =========================================
+    // SIGN OUT
+    // =========================================
 
     logoutButton.addEventListener(
         "click",
         async () => {
 
+            if (!supabase) return;
+
             logoutButton.disabled = true;
+
+            logoutButton.textContent = "Signing Out...";
 
             try {
 
@@ -327,10 +625,22 @@
                         scope: "local"
                     });
 
-                if (error) throw error;
+                if (error) {
+
+                    throw error;
+
+                }
+
+                emailInput.value = "";
+
+                passwordInput.value = "";
+
+                hidePassword();
 
                 loginForm.hidden = false;
+
                 loginButton.disabled = false;
+
                 logoutButton.hidden = true;
 
                 showStatus(
@@ -349,11 +659,21 @@
 
                 logoutButton.disabled = false;
 
+                logoutButton.textContent = "Sign Out";
+
             }
+
         }
     );
+
+    // =========================================
+    // START AUTHENTICATION INTERFACE
+    // =========================================
+
+    initialiseSupabase();
 
 </script>
 
 </body>
+
 </html>
