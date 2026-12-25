@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -239,6 +240,32 @@
         Sign Out
     </button>
 
+    <section
+        id="pinPanel"
+        hidden
+        aria-labelledby="pinTitle"
+    >
+
+        <h2
+            id="pinTitle"
+            style="font-size:18px"
+        ></h2>
+
+        <p
+            id="pinDetails"
+            style="line-height:1.6;white-space:pre-line"
+        ></p>
+
+        <button
+            type="button"
+            id="retryPinButton"
+            class="secondary"
+        >
+            Refresh PIN status
+        </button>
+
+    </section>
+
     <div
         id="status"
         role="status"
@@ -294,6 +321,358 @@
 
     let supabase = null;
 
+    let adminMembershipConfirmed = false;
+
+    let statusRequest = 0;
+
+    const pinPanel =
+        document.getElementById("pinPanel");
+
+    const pinTitle =
+        document.getElementById("pinTitle");
+
+    const pinDetails =
+        document.getElementById("pinDetails");
+
+    const retryPinButton =
+        document.getElementById("retryPinButton");
+
+    // =========================================
+    // CLEAR PIN STATUS
+    // =========================================
+
+    function clearPinStatus() {
+
+        statusRequest++;
+
+        pinPanel.hidden = true;
+
+        pinTitle.textContent = "";
+
+        pinDetails.textContent = "";
+
+        retryPinButton.disabled = false;
+
+    }
+
+    // =========================================
+    // RENDER PIN STATUS
+    // =========================================
+
+    function renderPinStatus(
+        title,
+        details,
+        type = "info"
+    ) {
+
+        pinTitle.textContent = title;
+
+        pinDetails.textContent = details;
+
+        pinPanel.hidden = false;
+
+        showStatus(
+            "PIN status information only. Privileged controls are not available on this test page.",
+            type
+        );
+
+    }
+
+    // =========================================
+    // HANDLE ADMIN PIN STATUS
+    // =========================================
+
+    function handleAdminPinStatus(data) {
+
+        if (
+            !data ||
+            typeof data !== "object" ||
+            Array.isArray(data)
+        ) {
+
+            throw new Error(
+                "Invalid PIN status response."
+            );
+
+        }
+
+        if (
+            data.success === false &&
+            data.is_verified === false &&
+            [
+                "invalid_session",
+                "unauthorised"
+            ].includes(data.status)
+        ) {
+
+            adminMembershipConfirmed = false;
+
+            renderPinStatus(
+                "Access denied",
+                "Authentication or Admin membership is no longer valid. Sign out and sign in again.",
+                "error"
+            );
+
+            retryPinButton.disabled = true;
+
+            return;
+
+        }
+
+        const messages = {
+
+            pin_not_configured: [
+                "PIN not configured",
+                "PIN enrolment will be available in the next implementation stage."
+            ],
+
+            pin_required: [
+                "PIN verification required",
+                "PIN entry will be available in the next implementation stage."
+            ],
+
+            verified: [
+                "PIN session verified",
+                "The backend reports a valid PIN session. Enforcement activation is still pending."
+            ],
+
+            expired: [
+                "PIN session expired",
+                "PIN verification is required again."
+            ],
+
+            revoked: [
+                "PIN session revoked",
+                "PIN verification is required again."
+            ],
+
+            locked: [
+                "Admin PIN locked",
+                "Wait until the backend lockout expires before attempting verification."
+            ]
+
+        };
+
+        if (
+            data.success !== true ||
+            !Object.hasOwn(messages, data.status) ||
+            data.is_verified !==
+                (data.status === "verified") ||
+            data.pin_configured !==
+                (data.status !== "pin_not_configured")
+        ) {
+
+            throw new Error(
+                "Unexpected or inconsistent PIN status response."
+            );
+
+        }
+
+        const [title, message] =
+            messages[data.status];
+
+        const lines = [message];
+
+        // Display backend-reported attempts only.
+
+        if (
+            Number.isInteger(data.remaining_attempts) &&
+            data.remaining_attempts >= 0 &&
+            data.remaining_attempts <= 5
+        ) {
+
+            lines.push(
+                "Remaining attempts: " +
+                data.remaining_attempts
+            );
+
+        }
+
+        // Display valid backend timestamps.
+
+        function timestamp(label, value) {
+
+            if (
+                typeof value === "string" &&
+                Number.isFinite(Date.parse(value))
+            ) {
+
+                lines.push(
+                    label + ": " +
+                    new Date(value).toLocaleString()
+                );
+
+            }
+
+        }
+
+        // Validate verified session information.
+
+        if (data.status === "verified") {
+
+            if (
+                !Number.isInteger(data.remaining_seconds) ||
+                data.remaining_seconds < 1 ||
+                data.remaining_seconds > 1800 ||
+                !Number.isFinite(
+                    Date.parse(data.expires_at)
+                ) ||
+                !Number.isFinite(
+                    Date.parse(data.server_time)
+                ) ||
+                Date.parse(data.expires_at) <=
+                    Date.parse(data.server_time)
+            ) {
+
+                throw new Error(
+                    "Invalid verified session timing."
+                );
+
+            }
+
+            lines.push(
+                "Remaining seconds at last check: " +
+                data.remaining_seconds
+            );
+
+            timestamp(
+                "Expires",
+                data.expires_at
+            );
+
+        }
+
+        // Display backend lockout information.
+
+        if (data.status === "locked") {
+
+            if (
+                Number.isInteger(
+                    data.lockout_remaining_seconds
+                ) &&
+                data.lockout_remaining_seconds >= 0
+            ) {
+
+                lines.push(
+                    "Lockout seconds at last check: " +
+                    data.lockout_remaining_seconds
+                );
+
+            }
+
+            timestamp(
+                "Locked until",
+                data.locked_until
+            );
+
+        }
+
+        timestamp(
+            "Backend status checked",
+            data.server_time
+        );
+
+        renderPinStatus(
+            title,
+            lines.join("\n"),
+            data.status === "locked"
+                ? "error"
+                : "info"
+        );
+
+    }
+
+    // =========================================
+    // GET ADMIN PIN STATUS
+    // =========================================
+
+    async function getAdminPinStatus() {
+
+        if (
+            !supabase ||
+            !adminMembershipConfirmed
+        ) {
+
+            return;
+
+        }
+
+        const request = ++statusRequest;
+
+        retryPinButton.disabled = true;
+
+        logoutButton.disabled = true;
+
+        renderPinStatus(
+            "Checking PIN status",
+            "Contacting Supabase..."
+        );
+
+        try {
+
+            const { data, error } =
+                await supabase.rpc(
+                    "get_admin_pin_session_status"
+                );
+
+            if (request !== statusRequest) {
+
+                return;
+
+            }
+
+            if (error) {
+
+                throw error;
+
+            }
+
+            handleAdminPinStatus(data);
+
+        } catch (error) {
+
+            if (request !== statusRequest) {
+
+                return;
+
+            }
+
+            renderPinStatus(
+                "Unable to confirm PIN status",
+                "The status request failed or returned an unexpected response. Refresh PIN status or sign out and sign in again.",
+                "error"
+            );
+
+        } finally {
+
+            if (request === statusRequest) {
+
+                retryPinButton.disabled =
+                    !adminMembershipConfirmed;
+
+                logoutButton.disabled = false;
+
+            }
+
+        }
+
+    }
+
+    // =========================================
+    // RETRY PIN STATUS
+    // =========================================
+
+    async function retryPinStatus() {
+
+        await getAdminPinStatus();
+
+    }
+
+    retryPinButton.addEventListener(
+        "click",
+        retryPinStatus
+    );
+
     // =========================================
     // STATUS MESSAGE
     // =========================================
@@ -301,6 +680,7 @@
     function showStatus(message, type = "") {
 
         status.textContent = message;
+
         status.className = type;
 
     }
@@ -331,7 +711,9 @@
         "click",
         () => {
 
-            if (passwordInput.type === "password") {
+            if (
+                passwordInput.type === "password"
+            ) {
 
                 passwordInput.type = "text";
 
@@ -430,7 +812,8 @@
             loginButton.disabled = true;
 
             showStatus(
-                "Initialisation failed: " + error.message,
+                "Initialisation failed: " +
+                error.message,
                 "error"
             );
 
@@ -467,6 +850,10 @@
                 "Authenticating your account...",
                 "info"
             );
+
+            adminMembershipConfirmed = false;
+
+            clearPinStatus();
 
             let sessionCreated = false;
 
@@ -505,10 +892,16 @@
                     "info"
                 );
 
+                // =====================================
+                // ADMIN MEMBERSHIP VERIFICATION
+                // =====================================
+
                 const {
                     data: hasAdminRole,
                     error: roleError
-                } = await supabase.rpc("has_admin_role");
+                } = await supabase.rpc(
+                    "has_admin_role"
+                );
 
                 if (roleError) {
 
@@ -524,24 +917,37 @@
 
                 }
 
-                showStatus(
-                    "SUCCESS: Account authenticated. Admin membership confirmed. PIN verification integration is pending. Keep this page open for database testing.",
-                    "success"
-                );
+                // =====================================
+                // RETRIEVE PIN SECURITY STATUS
+                // =====================================
+
+                adminMembershipConfirmed = true;
+
+                passwordInput.value = "";
+
+                hidePassword();
+
+                await getAdminPinStatus();
 
             } catch (error) {
 
+                adminMembershipConfirmed = false;
+
+                clearPinStatus();
+
                 let message =
-                    "Verification failed: " + error.message;
+                    "Verification failed: " +
+                    error.message;
 
                 if (sessionCreated) {
 
                     try {
 
-                        const { error: signOutError } =
-                            await supabase.auth.signOut({
-                                scope: "local"
-                            });
+                        const {
+                            error: signOutError
+                        } = await supabase.auth.signOut({
+                            scope: "local"
+                        });
 
                         if (signOutError) {
 
@@ -574,10 +980,22 @@
                     const { data, error } =
                         await supabase.auth.getSession();
 
-                    if (error) throw error;
+                    if (error) {
+
+                        throw error;
+
+                    }
 
                     const signedIn =
                         Boolean(data.session);
+
+                    if (!signedIn) {
+
+                        adminMembershipConfirmed = false;
+
+                        clearPinStatus();
+
+                    }
 
                     loginForm.hidden = signedIn;
 
@@ -586,6 +1004,10 @@
                     loginButton.disabled = signedIn;
 
                 } catch {
+
+                    adminMembershipConfirmed = false;
+
+                    clearPinStatus();
 
                     loginButton.disabled = true;
 
@@ -612,6 +1034,10 @@
         async () => {
 
             if (!supabase) return;
+
+            adminMembershipConfirmed = false;
+
+            clearPinStatus();
 
             logoutButton.disabled = true;
 
@@ -650,7 +1076,8 @@
             } catch (error) {
 
                 showStatus(
-                    "Sign-out failed: " + error.message,
+                    "Sign-out failed: " +
+                    error.message,
                     "error"
                 );
 
