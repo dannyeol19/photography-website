@@ -1,291 +1,1165 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-
     <meta name="robots" content="noindex, nofollow">
 
     <title>Admin Authentication Test</title>
 
     <style>
+        /* =====================================
+           01. THEME CONFIGURATION
+        ===================================== */
+
+        :root {
+            color-scheme: dark;
+
+            --background: #080f23;
+            --background-end: #222e50;
+            --glass: rgba(255,255,255,.09);
+            --glass-solid: #202c47;
+            --glass-border: rgba(255,255,255,.20);
+            --input: rgba(255,255,255,.07);
+            --text: #f4f7ff;
+            --muted: #b6c4dc;
+            --primary: #d9e4ff;
+            --primary-text: #18253e;
+            --accent: #738bff;
+            --violet: #aa76e7;
+            --success: #48cfa0;
+            --danger: #ff9292;
+            --warning: #f6c875;
+            --shadow: rgba(0,0,0,.35);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+
+            --background: #dbe7f6;
+            --background-end: #b9cce9;
+            --glass: rgba(255,255,255,.58);
+            --glass-solid: #edf3fc;
+            --glass-border: rgba(255,255,255,.85);
+            --input: rgba(255,255,255,.50);
+            --text: #24344c;
+            --muted: #52637c;
+            --primary: #253c60;
+            --primary-text: #ffffff;
+            --accent: #526fd4;
+            --violet: #aa76e7;
+            --success: #087951;
+            --danger: #b42336;
+            --warning: #8a5900;
+            --shadow: rgba(44,64,105,.18);
+        }
 
         * {
             box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #0f172a;
-            font-family: Arial, sans-serif;
-            color: #f8fafc;
-            padding: 20px;
         }
 
         [hidden] {
             display: none !important;
         }
 
-        .card {
-            width: 100%;
-            max-width: 420px;
-            padding: 32px;
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 20px;
-            box-shadow: 0 20px 50px #0004;
+        html {
+            min-height: 100%;
         }
 
-        .shield {
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+            font-family: -apple-system,
+                         BlinkMacSystemFont,
+                         "Segoe UI",
+                         Arial,
+                         sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(
+                    ellipse at 0% 15%,
+                    rgba(115,139,255,.35),
+                    transparent 50%
+                ),
+                radial-gradient(
+                    ellipse at 100% 85%,
+                    rgba(170,118,231,.30),
+                    transparent 50%
+                ),
+                linear-gradient(
+                    145deg,
+                    var(--background),
+                    var(--background-end)
+                );
+            background-attachment: fixed;
+            transition:
+                color .3s ease,
+                background-color .3s ease;
+        }
+
+        /* =====================================
+           02. LIQUID GLASS PANEL
+        ===================================== */
+
+        .glass-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 28px;
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            background: var(--glass-solid);
+            box-shadow:
+                0 30px 80px var(--shadow),
+                inset 0 1px 0 rgba(255,255,255,.15);
+            animation: entrance .4s ease both;
+        }
+
+        @supports (
+            (backdrop-filter: blur(24px)) or
+            (-webkit-backdrop-filter: blur(24px))
+        ) {
+            .glass-card {
+                background: var(--glass);
+                backdrop-filter:
+                    blur(28px) saturate(145%);
+                -webkit-backdrop-filter:
+                    blur(28px) saturate(145%);
+            }
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .theme-button {
+            width: auto;
+            min-width: 44px;
+            padding: 10px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+        }
+
+        .header {
             text-align: center;
-            font-size: 42px;
-            margin-bottom: 15px;
+            margin-bottom: 28px;
+        }
+
+        .security-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 20px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            background: linear-gradient(
+                145deg,
+                rgba(255,255,255,.24),
+                rgba(255,255,255,.04)
+            );
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .security-icon svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        h1, h2, p {
+            margin-top: 0;
         }
 
         h1 {
-            font-size: 24px;
-            text-align: center;
+            font-size: 28px;
+            font-weight: 650;
+            letter-spacing: -1px;
             margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 21px;
+            letter-spacing: -.4px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle,
+        .description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .subtitle {
-            text-align: center;
-            color: #94a3b8;
-            font-size: 14px;
-            margin-bottom: 30px;
+            margin-bottom: 0;
         }
+
+        .center {
+            text-align: center;
+        }
+
+        /* =====================================
+           03. FORM CONTROLS
+        ===================================== */
 
         label {
             display: block;
+            font-size: 13px;
+            font-weight: 500;
             margin-bottom: 8px;
-            font-size: 14px;
         }
 
         input {
             width: 100%;
-            padding: 14px;
-            margin-bottom: 20px;
-            border: 1px solid #475569;
-            border-radius: 10px;
-            background: #0f172a;
-            color: white;
-            font-size: 15px;
+            min-height: 50px;
+            padding: 14px 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            background: var(--input);
+            color: var(--text);
+            font: inherit;
+            outline: none;
         }
 
-        input:focus {
-            outline: 2px solid #2563eb;
-            border-color: #2563eb;
+        input::placeholder {
+            color: var(--muted);
+            opacity: .8;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            padding-right: 76px;
+        }
+
+        .visibility-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: auto;
+            min-height: 40px;
+            padding: 8px 12px;
+            background: transparent;
+            color: var(--muted);
+            border: 0;
+            font-size: 12px;
+        }
+
+        .helper {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin-top: 8px;
         }
 
         button {
             width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: #2563eb;
-            color: white;
-            font-size: 15px;
-            font-weight: bold;
+            min-height: 46px;
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            background: var(--input);
+            color: var(--text);
+            padding: 13px 16px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
+            touch-action: manipulation;
+            transition:
+                transform .12s ease,
+                filter .15s ease,
+                background-color .2s ease;
         }
 
         button:hover:not(:disabled) {
-            filter: brightness(1.1);
+            filter: brightness(1.08);
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(.96);
         }
 
         button:disabled {
-            opacity: 0.5;
+            opacity: .45;
             cursor: not-allowed;
+        }
+
+        .primary {
+            background: var(--primary);
+            color: var(--primary-text);
+            border-color: transparent;
         }
 
         .secondary {
             margin-top: 12px;
-            background: #334155;
         }
 
-        .password-container {
-            position: relative;
-        }
-
-        .password-container input {
-            padding-right: 70px;
-        }
-
-        .password-toggle {
-            position: absolute;
-            right: 10px;
-            top: 9px;
-            width: auto;
-            padding: 7px;
+        .text-button {
+            border: 0;
             background: transparent;
-            color: #94a3b8;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* =====================================
+           04. IOS-INSPIRED PIN KEYPAD
+        ===================================== */
+
+        .pin-indicators {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 26px 0;
+        }
+
+        .pin-dot {
+            width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
+            border: 1.5px solid var(--text);
+            border-radius: 50%;
+            font-size: 11px;
+            transition:
+                background-color .15s ease,
+                transform .15s ease;
+        }
+
+        .pin-dot.filled {
+            background: var(--text);
+            color: var(--background);
+            transform: scale(1.08);
+        }
+
+        .pin-input {
+            text-align: center;
+            letter-spacing: 8px;
+            font-size: 19px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pin-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .attempts {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .attempts.low {
+            color: var(--danger);
+        }
+
+        .small-button {
+            width: auto;
+            padding: 8px 14px;
             font-size: 12px;
         }
 
-        #status {
-            margin-top: 20px;
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            justify-items: center;
+            gap: 12px;
+            max-width: 280px;
+            margin: 0 auto 24px;
+        }
+
+        .key {
+            width: 65px;
+            height: 65px;
+            padding: 0;
+            border-radius: 50%;
+            background: var(--input);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.12),
+                0 4px 12px rgba(0,0,0,.04);
+            font-size: 26px;
+            font-weight: 400;
+            display: grid;
+            place-items: center;
+        }
+
+        .key.action {
+            font-size: 12px;
+        }
+
+        .key:active:not(:disabled) {
+            transform: scale(.90);
+            background: var(--glass-border);
+        }
+
+        /* =====================================
+           05. STATUS AND SESSION PANELS
+        ===================================== */
+
+        .status {
             padding: 15px;
-            border-radius: 10px;
-            background: #0f172a;
-            font-size: 14px;
-            line-height: 1.6;
+            margin-top: 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            background: var(--input);
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+        }
+
+        .status.info {
+            color: var(--muted);
+        }
+
+        .status.success {
+            color: var(--success);
+        }
+
+        .status.error {
+            color: var(--danger);
+        }
+
+        .status.warning {
+            color: var(--warning);
+        }
+
+        .session-box {
+            margin: 20px 0;
+            padding: 22px 16px;
+            text-align: center;
+            background: var(--input);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+        }
+
+        .session-value {
+            display: block;
+            font-size: 36px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -1px;
+            margin: 8px 0;
+        }
+
+        .session-value.success {
+            color: var(--success);
+        }
+
+        .session-value.danger {
+            color: var(--danger);
+        }
+
+        .session-details {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+            white-space: pre-line;
             overflow-wrap: anywhere;
         }
 
-        .success {
-            color: #4ade80;
-            border: 1px solid #166534;
-        }
-
-        .error {
-            color: #f87171;
-            border: 1px solid #991b1b;
-        }
-
-        .info {
-            color: #93c5fd;
-        }
-
         .footer {
-            margin-top: 24px;
             text-align: center;
-            color: #94a3b8;
-            font-size: 12px;
-            line-height: 1.6;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--glass-border);
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
         }
 
-    </style>
+        .screen {
+            animation: screen-in .25s ease both;
+        }
 
+        .shake {
+            animation: shake .35s ease;
+        }
+
+        .verified-animation {
+            animation: verified-pop .5s ease both;
+        }
+
+        /* =====================================
+           06. ANIMATIONS
+        ===================================== */
+
+        @keyframes entrance {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes screen-in {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            20%, 60% {
+                transform: translateX(-7px);
+            }
+            40%, 80% {
+                transform: translateX(7px);
+            }
+        }
+
+        @keyframes verified-pop {
+            0% {
+                opacity: .5;
+                transform: scale(.75);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.12);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 380px) {
+            .glass-card {
+                padding: 22px;
+                border-radius: 26px;
+            }
+
+            .key {
+                width: 56px;
+                height: 56px;
+            }
+
+            .pin-indicators {
+                gap: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="card">
+<main class="glass-card" id="glassCard">
 
-    <div class="shield" aria-hidden="true">
-        🛡️
+    <!-- =====================================
+         THEME AND HEADER
+    ====================================== -->
+
+    <div class="topbar">
+
+        <span class="eyebrow">
+            ADMIN ACCESS
+        </span>
+
+        <button
+            type="button"
+            id="themeButton"
+            class="theme-button"
+            aria-label="Change colour theme"
+        >
+            Auto
+        </button>
+
     </div>
 
-    <h1>Admin Authentication Test</h1>
+    <header class="header">
 
-    <p class="subtitle">
-        Photography Website
-    </p>
-
-    <form id="loginForm">
-
-        <label for="email">
-            Email address
-        </label>
-
-        <input
-            type="email"
-            id="email"
-            placeholder="Enter your Admin email"
-            autocomplete="username"
-            required
+        <div
+            class="security-icon"
+            id="securityIcon"
+            aria-hidden="true"
         >
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                <path d="m9 12 2 2 4-4"/>
+            </svg>
+        </div>
 
-        <label for="password">
-            Password
-        </label>
+        <h1 id="mainTitle">
+            Welcome back
+        </h1>
 
-        <div class="password-container">
+        <p class="subtitle" id="mainSubtitle">
+            Photography Website
+        </p>
+
+    </header>
+
+    <!-- =====================================
+         01. ACCOUNT LOGIN
+    ====================================== -->
+
+    <section id="loginScreen" class="screen">
+
+        <form id="loginForm">
+
+            <div class="field">
+
+                <label for="email">
+                    Email address
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your Admin email"
+                    autocomplete="username"
+                    required
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="visibility-button"
+                        data-toggle="password"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                id="loginButton"
+                class="primary"
+                disabled
+            >
+                Sign In
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- =====================================
+         02. PIN ENROLMENT
+    ====================================== -->
+
+    <section
+        id="enrolScreen"
+        class="screen"
+        hidden
+    >
+
+        <p class="description center">
+            Configure your six-digit security PIN
+            using your one-time setup token.
+        </p>
+
+        <form id="enrolForm" autocomplete="off">
+
+            <div class="field">
+
+                <label for="setupToken">
+                    One-time setup token
+                </label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="password"
+                        id="setupToken"
+                        placeholder="Enter your setup token"
+                        minlength="64"
+                        maxlength="64"
+                        pattern="[A-Fa-f0-9]{64}"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="visibility-button"
+                        data-toggle="setupToken"
+                        aria-label="Show setup token"
+                        aria-pressed="false"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+                <span class="helper">
+                    Single-use token.
+                    Valid for 15 minutes after generation.
+                </span>
+
+            </div>
+
+            <div class="field">
+
+                <label for="newPin">
+                    Create six-digit PIN
+                </label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="password"
+                        id="newPin"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        minlength="6"
+                        maxlength="6"
+                        placeholder="Six digits"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="visibility-button"
+                        data-toggle="newPin"
+                        aria-label="Show new PIN"
+                        aria-pressed="false"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="field">
+
+                <label for="confirmPin">
+                    Confirm six-digit PIN
+                </label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="password"
+                        id="confirmPin"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        minlength="6"
+                        maxlength="6"
+                        placeholder="Repeat your PIN"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="visibility-button"
+                        data-toggle="confirmPin"
+                        aria-label="Show confirmation PIN"
+                        aria-pressed="false"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                id="enrolButton"
+                class="primary"
+            >
+                Create Security PIN
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- =====================================
+         03. PIN VERIFICATION
+    ====================================== -->
+
+    <section
+        id="verifyScreen"
+        class="screen"
+        hidden
+    >
+
+        <p
+            class="description center"
+            id="verifyDescription"
+        >
+            Enter your six-digit security PIN.
+        </p>
+
+        <form id="verifyForm" autocomplete="off">
+
+            <div
+                class="pin-indicators"
+                id="pinIndicators"
+                aria-hidden="true"
+            >
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+            </div>
+
+            <label for="enteredPin">
+                Security PIN
+            </label>
 
             <input
                 type="password"
-                id="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
+                id="enteredPin"
+                class="pin-input"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                minlength="6"
+                maxlength="6"
+                autocomplete="off"
+                placeholder="Enter PIN"
+                aria-describedby="attemptsText"
                 required
             >
 
+            <div class="pin-toolbar">
+
+                <span
+                    id="attemptsText"
+                    class="attempts"
+                    aria-live="polite"
+                >
+                    Checking attempts...
+                </span>
+
+                <button
+                    type="button"
+                    id="pinVisibility"
+                    class="small-button"
+                    aria-label="Show PIN"
+                    aria-pressed="false"
+                >
+                    Show
+                </button>
+
+            </div>
+
+            <div class="keypad" id="keypad">
+
+                <button type="button"
+                        class="key"
+                        data-key="1">1</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="2">2</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="3">3</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="4">4</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="5">5</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="6">6</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="7">7</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="8">8</button>
+
+                <button type="button"
+                        class="key"
+                        data-key="9">9</button>
+
+                <button type="button"
+                        class="key action"
+                        data-key="clear">
+                    Clear
+                </button>
+
+                <button type="button"
+                        class="key"
+                        data-key="0">0</button>
+
+                <button type="button"
+                        class="key action"
+                        data-key="delete"
+                        aria-label="Delete last digit">
+                    &#9003;
+                </button>
+
+            </div>
+
             <button
-                type="button"
-                id="passwordToggle"
-                class="password-toggle"
-                aria-label="Show password"
-                aria-pressed="false"
+                type="submit"
+                id="verifyButton"
+                class="primary"
+                disabled
             >
-                Show
+                Verify PIN
             </button>
+
+        </form>
+
+    </section>
+
+    <!-- =====================================
+         04. LOCKOUT SCREEN
+    ====================================== -->
+
+    <section
+        id="lockedScreen"
+        class="screen"
+        hidden
+    >
+
+        <p class="description center">
+            PIN verification is temporarily locked.
+            Wait until the backend lockout expires.
+        </p>
+
+        <div class="session-box">
+
+            <span class="helper">
+                Remaining lockout at last check
+            </span>
+
+            <span
+                class="session-value danger"
+                id="lockoutValue"
+            >
+                --
+            </span>
+
+            <p
+                class="session-details"
+                id="lockoutDetails"
+            ></p>
 
         </div>
 
-        <button
-            type="submit"
-            id="loginButton"
-            disabled
-        >
-            Sign In
+        <button type="button" disabled>
+            Verification Unavailable
         </button>
 
-    </form>
+    </section>
+
+    <!-- =====================================
+         05. VERIFIED PIN SESSION
+    ====================================== -->
+
+    <section
+        id="verifiedScreen"
+        class="screen"
+        hidden
+    >
+
+        <p class="description center">
+            Supabase has confirmed a valid
+            Admin PIN session.
+        </p>
+
+        <div class="session-box">
+
+            <span class="helper">
+                Remaining session at last check
+            </span>
+
+            <span
+                class="session-value success"
+                id="sessionValue"
+            >
+                --
+            </span>
+
+            <p
+                class="session-details"
+                id="sessionDetails"
+            ></p>
+
+        </div>
+
+        <p class="helper center">
+            This is a temporary authentication
+            testing interface. Privileged controls
+            are not available here.
+        </p>
+
+        <p class="helper center">
+            Backend PIN enforcement activation
+            is still pending.
+        </p>
+
+    </section>
+
+    <!-- =====================================
+         06. ERROR / ACCESS DENIED
+    ====================================== -->
+
+    <section
+        id="errorScreen"
+        class="screen"
+        hidden
+    >
+
+        <h2
+            id="errorTitle"
+            class="center"
+        >
+            Unable to continue
+        </h2>
+
+        <p
+            id="errorDetails"
+            class="description center"
+        ></p>
+
+    </section>
+
+    <!-- =====================================
+         SHARED CONTROLS
+    ====================================== -->
+
+    <button
+        type="button"
+        id="refreshButton"
+        class="secondary"
+        hidden
+    >
+        Refresh PIN Status
+    </button>
 
     <button
         type="button"
         id="logoutButton"
-        class="secondary"
+        class="text-button secondary"
         hidden
     >
         Sign Out
     </button>
 
-    <section
-        id="pinPanel"
-        hidden
-        aria-labelledby="pinTitle"
-    >
-
-        <h2
-            id="pinTitle"
-            style="font-size:18px"
-        ></h2>
-
-        <p
-            id="pinDetails"
-            style="line-height:1.6;white-space:pre-line"
-        ></p>
-
-        <button
-            type="button"
-            id="retryPinButton"
-            class="secondary"
-        >
-            Refresh PIN status
-        </button>
-
-    </section>
-
     <div
         id="status"
+        class="status info"
         role="status"
         aria-live="polite"
     >
         Initialising authentication...
     </div>
 
-    <div class="footer">
-        Temporary authentication testing interface
-        <br>
-        GitHub Pages + Supabase
-    </div>
+    <footer class="footer">
 
-</div>
+        Protected by Supabase
+
+        <br>
+
+        Temporary Admin Authentication Test
+
+        <br>
+
+        GitHub Pages + Supabase
+
+    </footer>
+
+</main>
 
 <script type="module">
 
     // =========================================
-    // SUPABASE CONFIGURATION
+    // 01. SUPABASE CONFIGURATION
     // =========================================
 
     const SUPABASE_URL =
@@ -294,106 +1168,599 @@
     const SUPABASE_KEY =
         "sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0";
 
-    // =========================================
-    // INTERFACE ELEMENTS
-    // =========================================
-
-    const loginForm =
-        document.getElementById("loginForm");
-
-    const loginButton =
-        document.getElementById("loginButton");
-
-    const logoutButton =
-        document.getElementById("logoutButton");
-
-    const emailInput =
-        document.getElementById("email");
-
-    const passwordInput =
-        document.getElementById("password");
-
-    const passwordToggle =
-        document.getElementById("passwordToggle");
-
-    const status =
-        document.getElementById("status");
-
     let supabase = null;
 
     let adminMembershipConfirmed = false;
 
-    let statusRequest = 0;
+    let authenticated = false;
 
-    const pinPanel =
-        document.getElementById("pinPanel");
+    let busy = false;
 
-    const pinTitle =
-        document.getElementById("pinTitle");
+    let currentScreen = "login";
 
-    const pinDetails =
-        document.getElementById("pinDetails");
+    let currentPinStatus = null;
 
-    const retryPinButton =
-        document.getElementById("retryPinButton");
+    let requestVersion = 0;
+
+    let themeMode = "auto";
 
     // =========================================
-    // CLEAR PIN STATUS
+    // 02. INTERFACE ELEMENTS
     // =========================================
 
-    function clearPinStatus() {
+    const $ = id =>
+        document.getElementById(id);
 
-        statusRequest++;
+    const loginForm = $("loginForm");
+    const loginButton = $("loginButton");
 
-        pinPanel.hidden = true;
+    const enrolForm = $("enrolForm");
+    const enrolButton = $("enrolButton");
 
-        pinTitle.textContent = "";
+    const verifyForm = $("verifyForm");
+    const verifyButton = $("verifyButton");
 
-        pinDetails.textContent = "";
+    const logoutButton = $("logoutButton");
+    const refreshButton = $("refreshButton");
 
-        retryPinButton.disabled = false;
+    const emailInput = $("email");
+    const passwordInput = $("password");
+
+    const setupTokenInput = $("setupToken");
+    const newPinInput = $("newPin");
+    const confirmPinInput = $("confirmPin");
+    const enteredPinInput = $("enteredPin");
+
+    const status = $("status");
+
+    const themeButton = $("themeButton");
+
+    const screens = {
+        login: $("loginScreen"),
+        enrol: $("enrolScreen"),
+        verify: $("verifyScreen"),
+        locked: $("lockedScreen"),
+        verified: $("verifiedScreen"),
+        error: $("errorScreen")
+    };
+
+    // =========================================
+    // 03. AUTOMATIC AND MANUAL THEME
+    // =========================================
+
+    const systemTheme = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    );
+
+    function applyTheme() {
+
+        const actualTheme =
+            themeMode === "auto"
+                ? (
+                    systemTheme.matches
+                        ? "dark"
+                        : "light"
+                  )
+                : themeMode;
+
+        document.documentElement.dataset.theme =
+            actualTheme;
+
+        themeButton.textContent =
+            themeMode === "auto"
+                ? "Auto"
+                : themeMode === "dark"
+                    ? "Dark"
+                    : "Light";
+
+        themeButton.setAttribute(
+            "aria-label",
+            "Current theme: " +
+            themeMode +
+            ". Change colour theme."
+        );
+
+    }
+
+    themeButton.addEventListener(
+        "click",
+        () => {
+
+            const modes = [
+                "auto",
+                "light",
+                "dark"
+            ];
+
+            themeMode = modes[
+                (modes.indexOf(themeMode) + 1)
+                % modes.length
+            ];
+
+            applyTheme();
+
+        }
+    );
+
+    if (systemTheme.addEventListener) {
+
+        systemTheme.addEventListener(
+            "change",
+            applyTheme
+        );
+
+    } else if (systemTheme.addListener) {
+
+        systemTheme.addListener(applyTheme);
+
+    }
+
+    applyTheme();
+
+    // =========================================
+    // 04. STATUS MESSAGES
+    // =========================================
+
+    function showStatus(
+        message,
+        type = "info"
+    ) {
+
+        status.textContent = message;
+
+        status.className =
+            "status " + type;
 
     }
 
     // =========================================
-    // RENDER PIN STATUS
+    // 05. SENSITIVE INPUT VISIBILITY
     // =========================================
 
-    function renderPinStatus(
-        title,
-        details,
-        type = "info"
+    function setVisibility(
+        input,
+        button,
+        visible
     ) {
 
-        pinTitle.textContent = title;
+        input.type =
+            visible ? "text" : "password";
 
-        pinDetails.textContent = details;
+        button.textContent =
+            visible ? "Hide" : "Show";
 
-        pinPanel.hidden = false;
+        button.setAttribute(
+            "aria-pressed",
+            String(visible)
+        );
 
-        showStatus(
-            "PIN status information only. Privileged controls are not available on this test page.",
-            type
+        const label =
+            input.labels?.[0]?.textContent.trim()
+            || "sensitive input";
+
+        button.setAttribute(
+            "aria-label",
+            (visible ? "Hide " : "Show ") + label
+        );
+
+    }
+
+    document.querySelectorAll(
+        "[data-toggle]"
+    ).forEach(button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                const input =
+                    $(button.dataset.toggle);
+
+                setVisibility(
+                    input,
+                    button,
+                    input.type === "password"
+                );
+
+            }
+        );
+
+    });
+
+    $("pinVisibility").addEventListener(
+        "click",
+        () => {
+
+            setVisibility(
+                enteredPinInput,
+                $("pinVisibility"),
+                enteredPinInput.type === "password"
+            );
+
+            updatePinIndicators();
+
+        }
+    );
+
+    function clearSensitiveInputs() {
+
+        [
+            passwordInput,
+            setupTokenInput,
+            newPinInput,
+            confirmPinInput,
+            enteredPinInput
+        ].forEach(input => {
+
+            input.value = "";
+            input.type = "password";
+
+        });
+
+        document.querySelectorAll(
+            "[data-toggle]"
+        ).forEach(button => {
+
+            setVisibility(
+                $(button.dataset.toggle),
+                button,
+                false
+            );
+
+        });
+
+        setVisibility(
+            enteredPinInput,
+            $("pinVisibility"),
+            false
+        );
+
+        updatePinIndicators();
+
+    }
+
+    // =========================================
+    // 06. PIN FORMAT VALIDATION
+    // =========================================
+
+    function validPin(value) {
+
+        return (
+            typeof value === "string" &&
+            /^[0-9]{6}$/.test(value)
+        );
+
+    }
+
+    function validSetupToken(value) {
+
+        return (
+            typeof value === "string" &&
+            /^[a-fA-F0-9]{64}$/.test(value)
         );
 
     }
 
     // =========================================
-    // HANDLE ADMIN PIN STATUS
+    // 07. PIN KEYPAD AND INDICATORS
     // =========================================
 
-    function handleAdminPinStatus(data) {
+    function canVerifyPin() {
+
+        return (
+            authenticated &&
+            adminMembershipConfirmed &&
+            currentScreen === "verify" &&
+            currentPinStatus !== null &&
+            [
+                "pin_required",
+                "expired",
+                "revoked"
+            ].includes(currentPinStatus.status) &&
+            Number.isInteger(
+                currentPinStatus.remaining_attempts
+            ) &&
+            currentPinStatus.remaining_attempts > 0
+        );
+
+    }
+
+    function updatePinIndicators() {
+
+        const value = enteredPinInput.value;
+
+        const visible =
+            enteredPinInput.type === "text";
+
+        document.querySelectorAll(
+            ".pin-dot"
+        ).forEach((dot, index) => {
+
+            const filled =
+                index < value.length;
+
+            dot.classList.toggle(
+                "filled",
+                filled
+            );
+
+            dot.textContent =
+                filled && visible
+                    ? value[index]
+                    : "";
+
+        });
+
+        verifyButton.disabled =
+            busy ||
+            !canVerifyPin() ||
+            !validPin(value);
+
+    }
+
+    enteredPinInput.addEventListener(
+        "input",
+        updatePinIndicators
+    );
+
+    // Native input supports physical keyboards
+    // and pasting. Format validation occurs
+    // before any backend submission.
+
+    document.querySelectorAll(
+        "[data-key]"
+    ).forEach(button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                if (busy || !canVerifyPin()) {
+                    return;
+                }
+
+                const key = button.dataset.key;
+
+                let value =
+                    enteredPinInput.value;
+
+                if (key === "clear") {
+
+                    value = "";
+
+                } else if (key === "delete") {
+
+                    value = value.slice(0, -1);
+
+                } else if (
+                    /^[0-9]$/.test(key) &&
+                    /^[0-9]{0,5}$/.test(value)
+                ) {
+
+                    value += key;
+
+                }
+
+                enteredPinInput.value = value;
+
+                updatePinIndicators();
+
+            }
+        );
+
+    });
+
+    function animateIncorrectPin() {
+
+        const panel = $("verifyScreen");
+
+        panel.classList.remove("shake");
+
+        void panel.offsetWidth;
+
+        panel.classList.add("shake");
+
+    }
+
+    // =========================================
+    // 08. REQUEST PROCESSING STATE
+    // =========================================
+
+    function setBusy(value) {
+
+        busy = value;
+
+        loginButton.disabled =
+            busy ||
+            !supabase ||
+            authenticated ||
+            currentScreen !== "login";
+
+        enrolButton.disabled =
+            busy ||
+            !authenticated ||
+            !adminMembershipConfirmed ||
+            currentScreen !== "enrol" ||
+            currentPinStatus?.status !==
+                "pin_not_configured";
+
+        logoutButton.disabled = busy;
+
+        refreshButton.disabled =
+            busy ||
+            !authenticated ||
+            !adminMembershipConfirmed;
+
+        document.querySelectorAll(
+            "form input, [data-key], " +
+            "[data-toggle], #pinVisibility"
+        ).forEach(element => {
+
+            element.disabled = busy;
+
+        });
+
+        updatePinIndicators();
+
+    }
+
+    // =========================================
+    // 09. SCREEN MANAGEMENT
+    // =========================================
+
+    function showScreen(
+        screen,
+        title,
+        subtitle
+    ) {
+
+        if (!Object.hasOwn(screens, screen)) {
+            throw new Error("Invalid screen.");
+        }
+
+        currentScreen = screen;
+
+        Object.entries(screens).forEach(
+            ([name, element]) => {
+
+                element.hidden =
+                    name !== screen;
+
+            }
+        );
+
+        $("mainTitle").textContent = title;
+
+        $("mainSubtitle").textContent = subtitle;
+
+        logoutButton.hidden = !authenticated;
+
+        refreshButton.hidden =
+            !authenticated ||
+            !adminMembershipConfirmed ||
+            screen === "login";
+
+        $("securityIcon").classList.toggle(
+            "verified-animation",
+            screen === "verified"
+        );
+
+        setBusy(busy);
+
+    }
+
+    function showError(
+        title,
+        details
+    ) {
+
+        currentPinStatus = null;
+
+        clearSensitiveInputs();
+
+        $("errorTitle").textContent = title;
+
+        $("errorDetails").textContent = details;
+
+        showScreen(
+            "error",
+            "Security Check",
+            "Photography Website"
+        );
+
+        showStatus(details, "error");
+
+    }
+
+    function resetAuthenticationUI() {
+
+        requestVersion++;
+
+        authenticated = false;
+
+        adminMembershipConfirmed = false;
+
+        currentPinStatus = null;
+
+        emailInput.value = "";
+
+        clearSensitiveInputs();
+
+        showScreen(
+            "login",
+            "Welcome back",
+            "Photography Website"
+        );
+
+    }
+
+    // =========================================
+    // 10. BACKEND TIME FORMATTING
+    // =========================================
+
+    function formatDuration(seconds) {
+
+        if (
+            !Number.isInteger(seconds) ||
+            seconds < 0
+        ) {
+            return "--";
+        }
+
+        const minutes =
+            Math.floor(seconds / 60);
+
+        const remaining =
+            seconds % 60;
+
+        return (
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(remaining).padStart(2, "0")
+        );
+
+    }
+
+    function validTimestamp(value) {
+
+        return (
+            typeof value === "string" &&
+            Number.isFinite(Date.parse(value))
+        );
+
+    }
+
+    function formatTimestamp(value) {
+
+        if (!validTimestamp(value)) {
+            return "Unavailable";
+        }
+
+        return new Intl.DateTimeFormat(
+            "en-MY",
+            {
+                timeZone: "Asia/Kuala_Lumpur",
+                dateStyle: "medium",
+                timeStyle: "medium"
+            }
+        ).format(new Date(value)) + " MYT";
+
+    }
+
+    // =========================================
+    // 11. VALIDATE BACKEND PIN STATUS
+    // =========================================
+
+    function validatePinStatus(data) {
 
         if (
             !data ||
             typeof data !== "object" ||
             Array.isArray(data)
         ) {
-
             throw new Error(
                 "Invalid PIN status response."
             );
-
         }
 
         if (
@@ -404,208 +1771,310 @@
                 "unauthorised"
             ].includes(data.status)
         ) {
+            return data;
+        }
+
+        const allowed = [
+            "pin_not_configured",
+            "pin_required",
+            "verified",
+            "expired",
+            "revoked",
+            "locked"
+        ];
+
+        if (
+            data.success !== true ||
+            !allowed.includes(data.status) ||
+            data.is_verified !==
+                (data.status === "verified") ||
+            data.pin_configured !==
+                (data.status !==
+                    "pin_not_configured") ||
+            !validTimestamp(data.server_time)
+        ) {
+            throw new Error(
+                "Unexpected PIN status response."
+            );
+        }
+
+        if (
+            data.status !== "pin_not_configured"
+        ) {
+
+            if (
+                !Number.isInteger(
+                    data.remaining_attempts
+                ) ||
+                data.remaining_attempts < 0 ||
+                data.remaining_attempts > 5
+            ) {
+                throw new Error(
+                    "Invalid attempt counter."
+                );
+            }
+
+        }
+
+        if (
+            [
+                "pin_required",
+                "expired",
+                "revoked"
+            ].includes(data.status) &&
+            data.remaining_attempts < 1
+        ) {
+            throw new Error(
+                "Inconsistent verification state."
+            );
+        }
+
+        if (data.status === "verified") {
+
+            if (
+                !Number.isInteger(
+                    data.remaining_seconds
+                ) ||
+                data.remaining_seconds < 1 ||
+                data.remaining_seconds > 1800 ||
+                !validTimestamp(data.verified_at) ||
+                !validTimestamp(data.expires_at)
+            ) {
+                throw new Error(
+                    "Invalid PIN session timing."
+                );
+            }
+
+            const verifiedAt =
+                Date.parse(data.verified_at);
+
+            const expiresAt =
+                Date.parse(data.expires_at);
+
+            const serverTime =
+                Date.parse(data.server_time);
+
+            if (
+                verifiedAt > serverTime ||
+                expiresAt <= serverTime ||
+                expiresAt <= verifiedAt ||
+                expiresAt - verifiedAt > 1800000
+            ) {
+                throw new Error(
+                    "Inconsistent PIN session timing."
+                );
+            }
+
+        }
+
+        if (data.status === "locked") {
+
+            if (
+                data.remaining_attempts !== 0 ||
+                !validTimestamp(data.locked_until) ||
+                !Number.isInteger(
+                    data.lockout_remaining_seconds
+                ) ||
+                data.lockout_remaining_seconds < 1 ||
+                Date.parse(data.locked_until) <=
+                    Date.parse(data.server_time)
+            ) {
+                throw new Error(
+                    "Invalid lockout information."
+                );
+            }
+
+        }
+
+        return data;
+
+    }
+
+    // =========================================
+    // 12. RENDER BACKEND PIN STATUS
+    // =========================================
+
+    function handleAdminPinStatus(response) {
+
+        const data =
+            validatePinStatus(response);
+
+        currentPinStatus = data;
+
+        clearSensitiveInputs();
+
+        if (
+            data.status === "invalid_session" ||
+            data.status === "unauthorised"
+        ) {
 
             adminMembershipConfirmed = false;
 
-            renderPinStatus(
+            showError(
                 "Access denied",
-                "Authentication or Admin membership is no longer valid. Sign out and sign in again.",
-                "error"
+                "Your authentication session or " +
+                "Admin membership is no longer valid. " +
+                "Sign out and sign in again."
             );
-
-            retryPinButton.disabled = true;
 
             return;
 
         }
 
-        const messages = {
-
-            pin_not_configured: [
-                "PIN not configured",
-                "PIN enrolment will be available in the next implementation stage."
-            ],
-
-            pin_required: [
-                "PIN verification required",
-                "PIN entry will be available in the next implementation stage."
-            ],
-
-            verified: [
-                "PIN session verified",
-                "The backend reports a valid PIN session. Enforcement activation is still pending."
-            ],
-
-            expired: [
-                "PIN session expired",
-                "PIN verification is required again."
-            ],
-
-            revoked: [
-                "PIN session revoked",
-                "PIN verification is required again."
-            ],
-
-            locked: [
-                "Admin PIN locked",
-                "Wait until the backend lockout expires before attempting verification."
-            ]
-
-        };
-
         if (
-            data.success !== true ||
-            !Object.hasOwn(messages, data.status) ||
-            data.is_verified !==
-                (data.status === "verified") ||
-            data.pin_configured !==
-                (data.status !== "pin_not_configured")
+            data.status === "pin_not_configured"
         ) {
 
-            throw new Error(
-                "Unexpected or inconsistent PIN status response."
+            showScreen(
+                "enrol",
+                "Create your PIN",
+                "First-time security setup"
             );
 
+            showStatus(
+                "Admin membership confirmed. " +
+                "A valid setup token is required " +
+                "to configure your PIN.",
+                "info"
+            );
+
+            return;
+
         }
-
-        const [title, message] =
-            messages[data.status];
-
-        const lines = [message];
-
-        // Display backend-reported attempts only.
 
         if (
-            Number.isInteger(data.remaining_attempts) &&
-            data.remaining_attempts >= 0 &&
-            data.remaining_attempts <= 5
+            [
+                "pin_required",
+                "expired",
+                "revoked"
+            ].includes(data.status)
         ) {
 
-            lines.push(
-                "Remaining attempts: " +
-                data.remaining_attempts
+            const attempts =
+                data.remaining_attempts;
+
+            $("attemptsText").textContent =
+                attempts + " of 5 attempts remaining";
+
+            $("attemptsText").classList.toggle(
+                "low",
+                attempts <= 2
             );
 
-        }
+            const titles = {
+                pin_required: "Welcome back",
+                expired: "Session expired",
+                revoked: "Session revoked"
+            };
 
-        // Display valid backend timestamps.
+            $("verifyDescription").textContent =
+                data.status === "pin_required"
+                    ? "Enter your six-digit security PIN."
+                    : "Verify your PIN again to continue.";
 
-        function timestamp(label, value) {
-
-            if (
-                typeof value === "string" &&
-                Number.isFinite(Date.parse(value))
-            ) {
-
-                lines.push(
-                    label + ": " +
-                    new Date(value).toLocaleString()
-                );
-
-            }
-
-        }
-
-        // Validate verified session information.
-
-        if (data.status === "verified") {
-
-            if (
-                !Number.isInteger(data.remaining_seconds) ||
-                data.remaining_seconds < 1 ||
-                data.remaining_seconds > 1800 ||
-                !Number.isFinite(
-                    Date.parse(data.expires_at)
-                ) ||
-                !Number.isFinite(
-                    Date.parse(data.server_time)
-                ) ||
-                Date.parse(data.expires_at) <=
-                    Date.parse(data.server_time)
-            ) {
-
-                throw new Error(
-                    "Invalid verified session timing."
-                );
-
-            }
-
-            lines.push(
-                "Remaining seconds at last check: " +
-                data.remaining_seconds
+            showScreen(
+                "verify",
+                titles[data.status],
+                "Admin PIN Verification"
             );
 
-            timestamp(
-                "Expires",
-                data.expires_at
+            showStatus(
+                "PIN verification required. " +
+                "Attempt information is controlled " +
+                "by Supabase.",
+                "info"
             );
 
-        }
+            return;
 
-        // Display backend lockout information.
+        }
 
         if (data.status === "locked") {
 
-            if (
-                Number.isInteger(
-                    data.lockout_remaining_seconds
-                ) &&
-                data.lockout_remaining_seconds >= 0
-            ) {
-
-                lines.push(
-                    "Lockout seconds at last check: " +
+            $("lockoutValue").textContent =
+                formatDuration(
                     data.lockout_remaining_seconds
                 );
 
-            }
+            $("lockoutDetails").textContent =
+                "Locked until: " +
+                formatTimestamp(data.locked_until) +
+                "\nLast checked: " +
+                formatTimestamp(data.server_time);
 
-            timestamp(
-                "Locked until",
-                data.locked_until
+            showScreen(
+                "locked",
+                "Security lockout",
+                "Verification temporarily unavailable"
             );
+
+            showStatus(
+                "Maximum incorrect attempts reached. " +
+                "Refresh PIN status after the " +
+                "backend lockout expires.",
+                "error"
+            );
+
+            return;
 
         }
 
-        timestamp(
-            "Backend status checked",
-            data.server_time
-        );
+        if (data.status === "verified") {
 
-        renderPinStatus(
-            title,
-            lines.join("\n"),
-            data.status === "locked"
-                ? "error"
-                : "info"
-        );
+            $("sessionValue").textContent =
+                formatDuration(
+                    data.remaining_seconds
+                );
+
+            $("sessionDetails").textContent =
+                "Verified: " +
+                formatTimestamp(data.verified_at) +
+                "\nExpires: " +
+                formatTimestamp(data.expires_at) +
+                "\nLast checked: " +
+                formatTimestamp(data.server_time);
+
+            showScreen(
+                "verified",
+                "Identity verified",
+                "Admin PIN session confirmed"
+            );
+
+            showStatus(
+                "Supabase confirmed a valid PIN session " +
+                "at the last status check. " +
+                "Backend PIN enforcement activation " +
+                "is still pending.",
+                "success"
+            );
+
+        }
 
     }
 
     // =========================================
-    // GET ADMIN PIN STATUS
+    // 13. RETRIEVE ADMIN PIN STATUS
     // =========================================
 
     async function getAdminPinStatus() {
 
         if (
             !supabase ||
+            !authenticated ||
             !adminMembershipConfirmed
         ) {
-
-            return;
-
+            return false;
         }
 
-        const request = ++statusRequest;
+        const version = ++requestVersion;
 
-        retryPinButton.disabled = true;
+        currentPinStatus = null;
 
-        logoutButton.disabled = true;
+        clearSensitiveInputs();
 
-        renderPinStatus(
-            "Checking PIN status",
-            "Contacting Supabase..."
+        showStatus(
+            "Checking security status...",
+            "info"
         );
 
         try {
@@ -615,123 +2084,61 @@
                     "get_admin_pin_session_status"
                 );
 
-            if (request !== statusRequest) {
-
-                return;
-
+            if (version !== requestVersion) {
+                return false;
             }
 
             if (error) {
-
                 throw error;
-
             }
 
             handleAdminPinStatus(data);
 
-        } catch (error) {
-
-            if (request !== statusRequest) {
-
-                return;
-
-            }
-
-            renderPinStatus(
-                "Unable to confirm PIN status",
-                "The status request failed or returned an unexpected response. Refresh PIN status or sign out and sign in again.",
-                "error"
+            return (
+                data.success === true &&
+                adminMembershipConfirmed
             );
 
-        } finally {
+        } catch {
 
-            if (request === statusRequest) {
-
-                retryPinButton.disabled =
-                    !adminMembershipConfirmed;
-
-                logoutButton.disabled = false;
-
+            if (version !== requestVersion) {
+                return false;
             }
+
+            showError(
+                "Unable to confirm PIN status",
+                "The backend status request failed " +
+                "or returned unexpected information. " +
+                "Refresh PIN status before continuing."
+            );
+
+            return false;
 
         }
 
     }
 
-    // =========================================
-    // RETRY PIN STATUS
-    // =========================================
-
-    async function retryPinStatus() {
-
-        await getAdminPinStatus();
-
-    }
-
-    retryPinButton.addEventListener(
+    refreshButton.addEventListener(
         "click",
-        retryPinStatus
-    );
-
-    // =========================================
-    // STATUS MESSAGE
-    // =========================================
-
-    function showStatus(message, type = "") {
-
-        status.textContent = message;
-
-        status.className = type;
-
-    }
-
-    // =========================================
-    // SHOW / HIDE PASSWORD
-    // =========================================
-
-    function hidePassword() {
-
-        passwordInput.type = "password";
-
-        passwordToggle.textContent = "Show";
-
-        passwordToggle.setAttribute(
-            "aria-label",
-            "Show password"
-        );
-
-        passwordToggle.setAttribute(
-            "aria-pressed",
-            "false"
-        );
-
-    }
-
-    passwordToggle.addEventListener(
-        "click",
-        () => {
+        async () => {
 
             if (
-                passwordInput.type === "password"
+                busy ||
+                !authenticated ||
+                !adminMembershipConfirmed
             ) {
+                return;
+            }
 
-                passwordInput.type = "text";
+            setBusy(true);
 
-                passwordToggle.textContent = "Hide";
+            try {
 
-                passwordToggle.setAttribute(
-                    "aria-label",
-                    "Hide password"
-                );
+                await getAdminPinStatus();
 
-                passwordToggle.setAttribute(
-                    "aria-pressed",
-                    "true"
-                );
+            } finally {
 
-            } else {
-
-                hidePassword();
+                setBusy(false);
 
             }
 
@@ -739,19 +2146,24 @@
     );
 
     // =========================================
-    // CONFIGURATION VALIDATION
+    // 14. SUPABASE INITIALISATION
     // =========================================
 
     function validateConfiguration() {
 
         try {
 
-            const url = new URL(SUPABASE_URL);
+            const url =
+                new URL(SUPABASE_URL);
 
             return (
                 url.protocol === "https:" &&
-                url.hostname.endsWith(".supabase.co") &&
-                SUPABASE_KEY.startsWith("sb_publishable_") &&
+                url.hostname.endsWith(
+                    ".supabase.co"
+                ) &&
+                SUPABASE_KEY.startsWith(
+                    "sb_publishable_"
+                ) &&
                 SUPABASE_KEY.length >= 30
             );
 
@@ -763,18 +2175,16 @@
 
     }
 
-    // =========================================
-    // INITIALISE SUPABASE
-    // =========================================
-
     async function initialiseSupabase() {
+
+        setBusy(true);
 
         try {
 
             if (!validateConfiguration()) {
 
                 throw new Error(
-                    "Supabase configuration is invalid."
+                    "Invalid Supabase configuration."
                 );
 
             }
@@ -784,9 +2194,10 @@
                 "info"
             );
 
-            const { createClient } = await import(
-                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
-            );
+            const { createClient } =
+                await import(
+                    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+                );
 
             supabase = createClient(
                 SUPABASE_URL,
@@ -800,101 +2211,96 @@
                 }
             );
 
-            loginButton.disabled = false;
-
             showStatus(
                 "Ready. Please sign in.",
                 "success"
             );
 
-        } catch (error) {
+        } catch {
 
-            loginButton.disabled = true;
+            supabase = null;
 
             showStatus(
-                "Initialisation failed: " +
-                error.message,
+                "Authentication initialisation failed. " +
+                "Check your connection and reload " +
+                "this test page.",
                 "error"
             );
+
+        } finally {
+
+            setBusy(false);
 
         }
 
     }
 
     // =========================================
-    // ADMIN LOGIN
+    // 15. ACCOUNT AUTHENTICATION
     // =========================================
 
     loginForm.addEventListener(
         "submit",
-        async (event) => {
+        async event => {
 
             event.preventDefault();
 
-            if (!supabase) {
-
-                showStatus(
-                    "Authentication is not initialised.",
-                    "error"
-                );
-
+            if (
+                busy ||
+                !supabase ||
+                authenticated ||
+                currentScreen !== "login"
+            ) {
                 return;
-
             }
 
-            loginButton.disabled = true;
+            setBusy(true);
 
-            loginButton.textContent = "Signing In...";
+            loginButton.textContent =
+                "Signing In...";
+
+            requestVersion++;
+
+            adminMembershipConfirmed = false;
+
+            currentPinStatus = null;
 
             showStatus(
                 "Authenticating your account...",
                 "info"
             );
 
-            adminMembershipConfirmed = false;
-
-            clearPinStatus();
-
-            let sessionCreated = false;
-
             try {
 
-                const email =
-                    emailInput.value.trim();
-
-                const password =
-                    passwordInput.value;
-
                 const { data, error } =
-                    await supabase.auth.signInWithPassword({
-                        email,
-                        password
-                    });
+                    await supabase.auth
+                        .signInWithPassword({
+                            email:
+                                emailInput.value.trim(),
+                            password:
+                                passwordInput.value
+                        });
+
+                passwordInput.value = "";
 
                 if (error) {
-
                     throw error;
-
                 }
 
                 if (!data.session) {
 
                     throw new Error(
-                        "No authentication session returned."
+                        "No authentication session."
                     );
 
                 }
 
-                sessionCreated = true;
+                authenticated = true;
 
                 showStatus(
-                    "Authentication successful. Checking Admin role...",
+                    "Checking Admin membership...",
                     "info"
                 );
-
-                // =====================================
-                // ADMIN MEMBERSHIP VERIFICATION
-                // =====================================
 
                 const {
                     data: hasAdminRole,
@@ -903,120 +2309,305 @@
                     "has_admin_role"
                 );
 
-                if (roleError) {
-
-                    throw roleError;
-
-                }
-
-                if (hasAdminRole !== true) {
+                if (
+                    roleError ||
+                    hasAdminRole !== true
+                ) {
 
                     throw new Error(
-                        "This account does not have Admin access."
+                        "Admin membership could not " +
+                        "be confirmed."
                     );
 
                 }
 
-                // =====================================
-                // RETRIEVE PIN SECURITY STATUS
-                // =====================================
-
                 adminMembershipConfirmed = true;
-
-                passwordInput.value = "";
-
-                hidePassword();
 
                 await getAdminPinStatus();
 
-            } catch (error) {
+            } catch {
 
                 adminMembershipConfirmed = false;
 
-                clearPinStatus();
+                currentPinStatus = null;
 
-                let message =
-                    "Verification failed: " +
-                    error.message;
+                clearSensitiveInputs();
 
-                if (sessionCreated) {
+                let signOutFailed = false;
 
-                    try {
+                try {
+
+                    const {
+                        data,
+                        error
+                    } = await supabase.auth.getSession();
+
+                    if (error) {
+                        throw error;
+                    }
+
+                    authenticated =
+                        Boolean(data.session);
+
+                    if (authenticated) {
 
                         const {
-                            error: signOutError
+                            error: logoutError
                         } = await supabase.auth.signOut({
                             scope: "local"
                         });
 
-                        if (signOutError) {
-
-                            message +=
-                                " Automatic sign-out failed. Please sign out manually.";
-
+                        if (logoutError) {
+                            throw logoutError;
                         }
 
-                    } catch {
-
-                        message +=
-                            " Automatic sign-out failed. Please sign out manually.";
+                        authenticated = false;
 
                     }
 
+                } catch {
+
+                    signOutFailed = true;
+
+                    // Session state is uncertain.
+                    // Keep privileged UI unavailable.
+                    authenticated = true;
+
                 }
 
-                showStatus(message, "error");
+                if (signOutFailed) {
+
+                    showError(
+                        "Authentication rejected",
+                        "Admin access was not confirmed. " +
+                        "Automatic sign-out could not " +
+                        "be confirmed. Please sign out."
+                    );
+
+                } else {
+
+                    resetAuthenticationUI();
+
+                    showStatus(
+                        "Sign-in failed or this account " +
+                        "does not have Admin membership.",
+                        "error"
+                    );
+
+                }
 
             } finally {
 
                 passwordInput.value = "";
 
-                hidePassword();
+                setVisibility(
+                    passwordInput,
+                    document.querySelector(
+                        '[data-toggle="password"]'
+                    ),
+                    false
+                );
 
-                loginButton.textContent = "Sign In";
+                loginButton.textContent =
+                    "Sign In";
+
+                setBusy(false);
+
+            }
+
+        }
+    );
+
+    // =========================================
+    // 16. PIN ENROLMENT
+    // =========================================
+
+    enrolForm.addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (
+                busy ||
+                !supabase ||
+                !authenticated ||
+                !adminMembershipConfirmed ||
+                currentScreen !== "enrol" ||
+                currentPinStatus?.status !==
+                    "pin_not_configured"
+            ) {
+                return;
+            }
+
+            const token =
+                setupTokenInput.value;
+
+            const newPin =
+                newPinInput.value;
+
+            const confirmation =
+                confirmPinInput.value;
+
+            if (!validSetupToken(token)) {
+
+                clearSensitiveInputs();
+
+                showStatus(
+                    "Enter a valid 64-character " +
+                    "hexadecimal setup token.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (
+                !validPin(newPin) ||
+                !validPin(confirmation)
+            ) {
+
+                clearSensitiveInputs();
+
+                showStatus(
+                    "Both PIN entries must contain " +
+                    "exactly six numeric digits.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (newPin !== confirmation) {
+
+                clearSensitiveInputs();
+
+                showStatus(
+                    "The PIN confirmation does not match.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            setBusy(true);
+
+            enrolButton.textContent =
+                "Creating PIN...";
+
+            showStatus(
+                "Submitting secure PIN enrolment...",
+                "info"
+            );
+
+            let message = "";
+            let messageType = "error";
+            let enrolmentConfirmed = false;
+
+            try {
+
+                const { data, error } =
+                    await supabase.rpc(
+                        "enrol_admin_pin",
+                        {
+                            p_setup_token: token,
+                            p_new_pin: newPin,
+                            p_confirm_pin: confirmation
+                        }
+                    );
+
+                if (error) {
+                    throw error;
+                }
+
+                if (
+                    data?.success === true &&
+                    data.status === "pin_enrolled" &&
+                    data.requires_pin_verification === true
+                ) {
+
+                    enrolmentConfirmed = true;
+
+                } else if (
+                    data?.success === false &&
+                    typeof data.status === "string"
+                ) {
+
+                    message =
+                        enrolmentErrorMessage(data);
+
+                } else {
+
+                    message =
+                        "Unexpected enrolment response. " +
+                        "Check the refreshed backend status.";
+
+                }
+
+            } catch {
+
+                message =
+                    "The enrolment result could not be " +
+                    "confirmed. Do not assume that " +
+                    "the token is unused.";
+
+            } finally {
+
+                clearSensitiveInputs();
+
+                enrolButton.textContent =
+                    "Create Security PIN";
 
                 try {
 
-                    const { data, error } =
-                        await supabase.auth.getSession();
+                    const refreshed =
+                        await getAdminPinStatus();
 
-                    if (error) {
+                    if (
+                        refreshed &&
+                        enrolmentConfirmed &&
+                        currentPinStatus?.status ===
+                            "pin_required"
+                    ) {
 
-                        throw error;
+                        showStatus(
+                            "PIN successfully configured. " +
+                            "Enter your new PIN again " +
+                            "to verify your session.",
+                            "success"
+                        );
+
+                    } else if (
+                        refreshed &&
+                        enrolmentConfirmed
+                    ) {
+
+                        showStatus(
+                            "Enrolment was reported successful, " +
+                            "but the expected verification " +
+                            "state was not confirmed. " +
+                            "Review the current backend status.",
+                            "warning"
+                        );
+
+                    } else if (
+                        refreshed &&
+                        message
+                    ) {
+
+                        showStatus(
+                            message,
+                            messageType
+                        );
 
                     }
 
-                    const signedIn =
-                        Boolean(data.session);
+                } finally {
 
-                    if (!signedIn) {
-
-                        adminMembershipConfirmed = false;
-
-                        clearPinStatus();
-
-                    }
-
-                    loginForm.hidden = signedIn;
-
-                    logoutButton.hidden = !signedIn;
-
-                    loginButton.disabled = signedIn;
-
-                } catch {
-
-                    adminMembershipConfirmed = false;
-
-                    clearPinStatus();
-
-                    loginButton.disabled = true;
-
-                    logoutButton.hidden = false;
-
-                    showStatus(
-                        "Unable to confirm session status. Please sign out or reload the page.",
-                        "error"
-                    );
+                    setBusy(false);
 
                 }
 
@@ -1026,24 +2617,336 @@
     );
 
     // =========================================
-    // SIGN OUT
+    // 17. PIN ENROLMENT ERROR MESSAGES
+    // =========================================
+
+    function enrolmentErrorMessage(data) {
+
+        const code = data.status;
+
+        if (
+            [
+                "invalid_session",
+                "unauthorised"
+            ].includes(code)
+        ) {
+
+            return (
+                "Your account is not authorised " +
+                "for PIN enrolment. Sign in again."
+            );
+
+        }
+
+        if (
+            [
+                "pin_already_configured",
+                "already_configured"
+            ].includes(code)
+        ) {
+
+            return (
+                "A PIN is already configured. " +
+                "Review the refreshed PIN status."
+            );
+
+        }
+
+        if (
+            [
+                "invalid_format",
+                "invalid_pin_format",
+                "pin_mismatch",
+                "confirmation_mismatch"
+            ].includes(code)
+        ) {
+
+            return (
+                "The submitted PIN or confirmation " +
+                "was rejected. Check the required format."
+            );
+
+        }
+
+        // Token rejection names can differ
+        // between backend function revisions.
+        // Do not guess the exact reason.
+
+        return (
+            "PIN enrolment was rejected by Supabase. " +
+            "Check your setup token and PIN format. " +
+            "An expired, used or revoked token " +
+            "requires a replacement through " +
+            "the approved manual setup process."
+        );
+
+    }
+
+    // =========================================
+    // 18. PIN VERIFICATION
+    // =========================================
+
+    verifyForm.addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (
+                busy ||
+                !supabase ||
+                !canVerifyPin()
+            ) {
+                return;
+            }
+
+            const enteredPin =
+                enteredPinInput.value;
+
+            if (!validPin(enteredPin)) {
+
+                clearSensitiveInputs();
+
+                showStatus(
+                    "Enter exactly six numeric digits.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            setBusy(true);
+
+            verifyButton.textContent =
+                "Verifying...";
+
+            showStatus(
+                "Verifying your PIN securely...",
+                "info"
+            );
+
+            let verificationConfirmed = false;
+
+            let incorrectPin = false;
+
+            let message = "";
+
+            try {
+
+                const { data, error } =
+                    await supabase.rpc(
+                        "verify_admin_pin",
+                        {
+                            p_pin: enteredPin
+                        }
+                    );
+
+                if (error) {
+                    throw error;
+                }
+
+                if (
+                    data?.success === true &&
+                    data.status === "verified"
+                ) {
+
+                    verificationConfirmed = true;
+
+                } else if (
+                    data?.success === false &&
+                    data.status === "incorrect_pin"
+                ) {
+
+                    incorrectPin = true;
+
+                    message =
+                        "Incorrect PIN. Please try again.";
+
+                } else if (
+                    data?.success === false &&
+                    data.status === "locked"
+                ) {
+
+                    message =
+                        "PIN verification is locked.";
+
+                } else if (
+                    data?.success === false &&
+                    [
+                        "unauthorised",
+                        "invalid_session"
+                    ].includes(data.status)
+                ) {
+
+                    message =
+                        "Authentication is no longer valid.";
+
+                } else {
+
+                    message =
+                        "PIN verification was not confirmed.";
+
+                }
+
+            } catch {
+
+                message =
+                    "The verification request could not " +
+                    "be confirmed. Your attempt may " +
+                    "have reached the backend. " +
+                    "Check the refreshed status before retrying.";
+
+            } finally {
+
+                clearSensitiveInputs();
+
+                verifyButton.textContent =
+                    "Verify PIN";
+
+                try {
+
+                    // Never treat the verification
+                    // response alone as authorisation.
+
+                    const refreshed =
+                        await getAdminPinStatus();
+
+                    if (
+                        refreshed &&
+                        verificationConfirmed &&
+                        currentPinStatus?.status ===
+                            "verified" &&
+                        currentPinStatus.is_verified === true
+                    ) {
+
+                        showStatus(
+                            "PIN verification successful. " +
+                            "A fresh backend status check " +
+                            "confirmed the session. " +
+                            "Privileged enforcement " +
+                            "activation is still pending.",
+                            "success"
+                        );
+
+                    } else if (
+                        refreshed &&
+                        incorrectPin &&
+                        currentScreen === "verify"
+                    ) {
+
+                        animateIncorrectPin();
+
+                        showStatus(
+                            message +
+                            "\nRemaining attempts: " +
+                            currentPinStatus.remaining_attempts,
+                            "error"
+                        );
+
+                    } else if (
+                        refreshed &&
+                        currentScreen === "locked"
+                    ) {
+
+                        showStatus(
+                            "Verification is locked. " +
+                            "Wait until the backend " +
+                            "lockout expires.",
+                            "error"
+                        );
+
+                    } else if (
+                        refreshed &&
+                        currentScreen === "verified"
+                    ) {
+
+                        showStatus(
+                            "The latest backend status " +
+                            "reports a valid PIN session. " +
+                            "The submission result itself " +
+                            "was not independently confirmed.",
+                            "warning"
+                        );
+
+                    } else if (
+                        refreshed &&
+                        message
+                    ) {
+
+                        showStatus(message, "error");
+
+                    }
+
+                } finally {
+
+                    setBusy(false);
+
+                }
+
+            }
+
+        }
+    );
+
+    // =========================================
+    // 19. TEMPORARY SIGN-OUT HANDLING
     // =========================================
 
     logoutButton.addEventListener(
         "click",
         async () => {
 
-            if (!supabase) return;
+            if (
+                busy ||
+                !supabase
+            ) {
+                return;
+            }
+
+            setBusy(true);
+
+            logoutButton.textContent =
+                "Signing Out...";
+
+            requestVersion++;
 
             adminMembershipConfirmed = false;
 
-            clearPinStatus();
+            currentPinStatus = null;
 
-            logoutButton.disabled = true;
+            clearSensitiveInputs();
 
-            logoutButton.textContent = "Signing Out...";
+            showError(
+                "Signing out",
+                "Closing your authentication session..."
+            );
 
             try {
+
+                // Interim safety measure:
+                // attempt current PIN-session revocation.
+                // Full logout integration is scheduled
+                // for Step 6.11.8.6.
+
+                let revocationConfirmed = false;
+
+                try {
+
+                    const { data, error } =
+                        await supabase.rpc(
+                            "revoke_current_admin_pin_session"
+                        );
+
+                    revocationConfirmed =
+                        !error &&
+                        data?.success === true;
+
+                } catch {
+
+                    revocationConfirmed = false;
+
+                }
 
                 const { error } =
                     await supabase.auth.signOut({
@@ -1051,41 +2954,48 @@
                     });
 
                 if (error) {
-
                     throw error;
+                }
+
+                resetAuthenticationUI();
+
+                if (revocationConfirmed) {
+
+                    showStatus(
+                        "Signed out successfully. " +
+                        "The PIN revocation request " +
+                        "was accepted.",
+                        "success"
+                    );
+
+                } else {
+
+                    showStatus(
+                        "Signed out from Supabase Auth. " +
+                        "PIN session revocation was not " +
+                        "independently confirmed.",
+                        "warning"
+                    );
 
                 }
 
-                emailInput.value = "";
+            } catch {
 
-                passwordInput.value = "";
+                authenticated = true;
 
-                hidePassword();
-
-                loginForm.hidden = false;
-
-                loginButton.disabled = false;
-
-                logoutButton.hidden = true;
-
-                showStatus(
-                    "Signed out successfully.",
-                    "success"
-                );
-
-            } catch (error) {
-
-                showStatus(
-                    "Sign-out failed: " +
-                    error.message,
-                    "error"
+                showError(
+                    "Sign-out not confirmed",
+                    "Unable to confirm sign-out. " +
+                    "The privileged interface remains " +
+                    "unavailable. Please retry sign-out."
                 );
 
             } finally {
 
-                logoutButton.disabled = false;
+                logoutButton.textContent =
+                    "Sign Out";
 
-                logoutButton.textContent = "Sign Out";
+                setBusy(false);
 
             }
 
@@ -1093,7 +3003,7 @@
     );
 
     // =========================================
-    // START AUTHENTICATION INTERFACE
+    // 20. START AUTHENTICATION INTERFACE
     // =========================================
 
     initialiseSupabase();
@@ -1101,5 +3011,4 @@
 </script>
 
 </body>
-
 </html>
