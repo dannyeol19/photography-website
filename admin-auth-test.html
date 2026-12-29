@@ -619,9 +619,11 @@ loginForm.addEventListener("submit", async event => {
                 password: enteredPassword
             });
 
-        if (error || !data.session) {
-            throw new Error("Authentication failed");
-        }
+if (error || !data.session) {
+    throw new Error(
+        error?.message || "No authentication session returned."
+    );
+}
 
         const {
             data: isAdmin,
@@ -647,11 +649,16 @@ loginForm.addEventListener("submit", async event => {
             "success"
         );
 
-    } catch {
-        await endSession(
-            "Sign-in failed. Check your credentials or connection."
-        );
-    } finally {
+} catch (error) {
+    console.error("Authentication error:", error.message);
+
+    await endSession("Sign-in failed.");
+
+    setStatus(
+        "Authentication error: " + error.message,
+        "error"
+    );
+} finally {
         clearPassword();
         setBusy(false);
     }
