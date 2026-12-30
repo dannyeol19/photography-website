@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Photography Storage Security Test</title>
+
+<style>
+:root {
+    color-scheme: light dark;
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+}
+body {
+    max-width: 850px;
+    margin: auto;
+    padding: 32px 20px;
+    line-height: 1.6;
+}
+h1 { font-size: 28px; }
+.panel {
+    border: 1px solid #8885;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+button, select {
+    font: inherit;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #8885;
+}
+button {
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+button:disabled { opacity: .5; }
+select {
+    width: 100%;
+    margin-bottom: 14px;
+}
+.result {
+    padding: 12px 0;
+    border-bottom: 1px solid #8883;
+    overflow-wrap: anywhere;
+}
+.pass { color: #16a34a; }
+.fail { color: #dc2626; }
+.muted { opacity: .7; font-size: 14px; }
+</style>
+</head>
+
+<body>
+
+<h1>Storage Security Test</h1>
+<p>Photography Website — Anonymous Visitor</p>
+
+<div class="panel">
+    <label for="mode">Expected database configuration</label>
+
+    <select id="mode">
+        <option value="public">
+            Public — Downloads enabled
+        </option>
+        <option value="no-download">
+            Public — Downloads disabled
+        </option>
+        <option value="blurred">Blurred</option>
+        <option value="locked">Locked</option>
+        <option value="private">Private</option>
+        <option value="unpublished">Unpublished</option>
+    </select>
+
+    <button id="run">Run Storage Tests</button>
+
+    <p class="muted">
+        This page does not change database settings.
+        Select the configuration matching Supabase.
+    </p>
+</div>
+
+<div class="panel">
+    <h2>Test results</h2>
+    <div id="results">Ready to test.</div>
+    <h3 id="summary"></h3>
+</div>
+
+<script type="module">
+
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL =
+    'https://ntflnuipabzsplqfrpkx.supabase.co';
+
+const SUPABASE_KEY =
+    'sb_publishable_76D5LnvnfiIdRQkJlOq1dw_Urzpngv0';
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+        }
+    }
+);
+
+const files = [
+    {
+        name: 'Canon RAW',
+        bucket: 'photo-originals',
+        path: 'security-test/original.cr3',
+        type: 'download'
+    },
+    {
+        name: 'High-quality JPEG',
+        bucket: 'photo-originals',
+        path: 'security-test/high-quality.jpg',
+        type: 'download'
+    },
+    {
+        name: 'Standard preview',
+        bucket: 'photo-previews',
+        path: 'security-test/preview.jpg',
+        type: 'preview'
+    },
+    {
+        name: 'Thumbnail',
+        bucket: 'photo-previews',
+        path: 'security-test/thumbnail.jpg',
+        type: 'preview'
+    },
+    {
+        name: 'Blurred preview',
+        bucket: 'photo-previews',
+        path: 'security-test/blurred.jpg',
+        type: 'blurred'
+    }
+];
+
+function expectedAccess(mode, type) {
+    if (mode === 'public') {
+        return type !== 'blurred';
+    }
+
+    if (mode === 'no-download') {
+        return type === 'preview';
+    }
+
+    if (mode === 'blurred') {
+        return type === 'blurred';
+    }
+
+    return false;
+}
+
+const button = document.getElementById('run');
+const results = document.getElementById('results');
+const summary = document.getElementById('summary');
+
+button.addEventListener('click', async () => {
+
+    button.disabled = true;
+    results.replaceChildren();
+    summary.textContent = 'Testing...';
+
+    let passed = 0;
+
+    const mode =
+        document.getElementById('mode').value;
+
+    try {
+
+        for (const file of files) {
+
+            const expected =
+                expectedAccess(mode, file.type);
+
+            let actual = false;
+            let confirmedDenial = false;
+            let detail = '';
+
+            try {
+
+                const { data, error } =
+                    await supabase.storage
+                        .from(file.bucket)
+                        .download(file.path);
+
+                if (!error && data && data.size > 0) {
+                    actual = true;
+                    detail = data.size.toLocaleString()
+                        + ' bytes received';
+                } else {
+                    const status = String(
+                        error?.statusCode ??
+                        error?.status ??
+                        ''
+                    );
+
+                    confirmedDenial =
+                        ['401', '403', '404']
+                        .includes(status);
+
+                    detail = error?.message ??
+                        'No file received';
+
+                    if (status) {
+                        detail += ' (HTTP ' + status + ')';
+                    }
+                }
+
+            } catch (error) {
+                detail = 'Request failed: ' +
+                    error.message;
+            }
+
+            const success = expected
+                ? actual
+                : !actual && confirmedDenial;
+
+            if (success) passed++;
+
+            const row = document.createElement('div');
+            row.className = 'result';
+
+            const heading =
+                document.createElement('strong');
+
+            heading.className =
+                success ? 'pass' : 'fail';
+
+            heading.textContent =
+                (success ? 'PASS — ' : 'FAIL — ')
+                + file.name;
+
+            const description =
+                document.createElement('div');
+
+            description.textContent =
+                'Expected: ' +
+                (expected ? 'Allowed' : 'Blocked') +
+                ' | Actual: ' +
+                (actual ? 'Allowed' :
+                    confirmedDenial ? 'Blocked' :
+                    'Unconfirmed');
+
+            const info = document.createElement('div');
+            info.className = 'muted';
+            info.textContent = detail;
+
+            row.append(heading, description, info);
+            results.append(row);
+
+        }
+
+        summary.textContent =
+            passed + '/' + files.length +
+            ' Storage checks passed';
+
+        summary.className =
+            passed === files.length ? 'pass' : 'fail';
+
+    } finally {
+        button.disabled = false;
+    }
+
+});
+
+</script>
+</body>
+</html>
